@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_translations.dart';
 import '../../providers/water_provider.dart';
 
 class BoostActionChips extends StatelessWidget {
@@ -16,9 +17,8 @@ class BoostActionChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isEn = provider.language == 'en';
-    final workoutLabel = isEn ? 'Workout (+500ml)' : 'Spor (+500ml)';
-    final hotWeatherLabel = isEn ? 'Hot Weather (+300ml)' : 'Sıcak Hava (+300ml)';
+    final workoutLabel = AppTranslations.get('boost_workout', lang: provider.language);
+    final hotWeatherLabel = AppTranslations.get('boost_hot_weather', lang: provider.language);
 
     return Row(
       children: [

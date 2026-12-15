@@ -41,6 +41,7 @@ class WaterQuickLogWidgetProvider : HomeWidgetProvider() {
     ) {
         try {
             val views = RemoteViews(context.packageName, R.layout.water_quick_log_widget)
+            WidgetDayRollover.apply(widgetData)
 
         val consumed = widgetData.getInt("todayConsumed", 0)
         val goal = widgetData.getInt("dailyGoal", 2500)

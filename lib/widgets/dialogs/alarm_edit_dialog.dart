@@ -9,7 +9,8 @@ void showAlarmEditDialog(BuildContext context, [AlarmSetting? existingAlarm]) {
   final isEn = provider.language == 'en';
   TimeOfDay selectedTime = existingAlarm != null
       ? TimeOfDay(hour: existingAlarm.hour, minute: existingAlarm.minute)
-      : TimeOfDay.now();
+      // Not the current minute: a freshly saved alarm would ring right away
+      : TimeOfDay(hour: (TimeOfDay.now().hour + 1) % 24, minute: 0);
   final labelController = TextEditingController(
     text: existingAlarm?.label ?? (isEn ? 'Water Time 💧' : 'Su Zamanı 💧'),
   );

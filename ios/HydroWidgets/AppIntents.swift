@@ -1,4 +1,5 @@
-﻿import Foundation
+import Foundation
+import Security
 import AppIntents
 import WidgetKit
 
@@ -57,6 +58,59 @@ public struct WaterPresetQuery: EntityQuery {
     }
 }
 
+// The app writes these flags with the widget payload. A missing value means "on".
+private func featureFlag(_ key: String, prefs: UserDefaults?) -> Bool {
+    if let value = loadKeychainPayload()?[key] as? Bool {
+        return value
+    }
+    return prefs?.object(forKey: key) as? Bool ?? true
+}
+
+// Water logged here is queued until the app imports it into its history.
+// Kept apart from the widget payload, which the app overwrites on every sync.
+private let pendingLogsKey = "hydro_pending_water_logs"
+private let pendingLogsAccount = "hydro_pending_logs_v1"
+
+private func queuePendingLog(amountMl: Int, prefs: UserDefaults?) {
+    let entry: [String: Any] = [
+        "id": "native_\(UUID().uuidString)",
+        "amountMl": amountMl,
+        "timestamp": Int(Date().timeIntervalSince1970 * 1000)
+    ]
+
+    var stored = prefs?.array(forKey: pendingLogsKey) as? [[String: Any]] ?? []
+    stored.append(entry)
+    prefs?.set(stored, forKey: pendingLogsKey)
+
+    for group in keychainAccessGroups {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: pendingLogsAccount,
+            kSecAttrAccessGroup as String: group
+        ]
+        var readQuery = query
+        readQuery[kSecReturnData as String] = true
+        readQuery[kSecMatchLimit as String] = kSecMatchLimitOne
+
+        var item: CFTypeRef?
+        var logs: [[String: Any]] = []
+        if SecItemCopyMatching(readQuery as CFDictionary, &item) == errSecSuccess,
+           let data = item as? Data,
+           let decoded = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+            logs = decoded
+        }
+        logs.append(entry)
+
+        guard let data = try? JSONSerialization.data(withJSONObject: logs) else { continue }
+        SecItemDelete(query as CFDictionary)
+        var newItem = query
+        newItem[kSecValueData as String] = data
+        newItem[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(newItem as CFDictionary, nil)
+    }
+}
+
 // 1. Top Dropdown Quick Choice Menu (Triggered via Back Tap / Action Button)
 @available(iOS 16.0, macOS 13.0, watchOS 9.0, tvOS 16.0, *)
 struct QuickLogMenuIntent: AppIntent {
@@ -71,8 +125,9 @@ struct QuickLogMenuIntent: AppIntent {
     }
 
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog {
+        rollOverToToday()
         let prefs = UserDefaults(suiteName: appGroupId)
-        let isBackTapEnabled = prefs?.bool(forKey: "ios_back_tap_enabled") ?? true
+        let isBackTapEnabled = featureFlag("ios_back_tap_enabled", prefs: prefs)
 
         if !isBackTapEnabled {
             return .result(value: "Özellik Kapalı", dialog: "HydroSoft ayarlarında Arkaya Dokunma özelliği kapalı.")
@@ -91,6 +146,7 @@ struct QuickLogMenuIntent: AppIntent {
         }
 
         let amount = selectedPreset.amount
+        queuePendingLog(amountMl: amount, prefs: prefs)
         var kcDict = loadKeychainPayload() ?? [:]
         let consumed = intValue(from: kcDict, prefs: prefs, key: "todayConsumed", defaultVal: 0) + amount
         let goal = max(intValue(from: kcDict, prefs: prefs, key: "dailyGoal", defaultVal: 2500), 1000)
@@ -151,13 +207,15 @@ struct LogWaterIntent: AppIntent {
     }
 
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog {
+        rollOverToToday()
         let prefs = UserDefaults(suiteName: appGroupId)
-        let isSiriEnabled = prefs?.bool(forKey: "ios_siri_shortcuts_enabled") ?? true
+        let isSiriEnabled = featureFlag("ios_siri_shortcuts_enabled", prefs: prefs)
 
         if !isSiriEnabled {
             return .result(value: "Özellik Kapalı", dialog: "HydroSoft ayarlarında Siri ile Sesli Komut özelliği kapalı.")
         }
 
+        queuePendingLog(amountMl: amount, prefs: prefs)
         var kcDict = loadKeychainPayload() ?? [:]
         let consumed = intValue(from: kcDict, prefs: prefs, key: "todayConsumed", defaultVal: 0) + amount
         let goal = max(intValue(from: kcDict, prefs: prefs, key: "dailyGoal", defaultVal: 2500), 1000)
@@ -217,6 +275,7 @@ struct GetWaterStatusIntent: AppIntent {
     static var description = IntentDescription("Bugün toplam ne kadar su içtiğinizi ve hedefinizi seslendirir.")
 
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog {
+        rollOverToToday()
         let kcDict = loadKeychainPayload()
         let prefs = UserDefaults(suiteName: appGroupId)
         let consumed = intValue(from: kcDict, prefs: prefs, key: "todayConsumed", defaultVal: 0)

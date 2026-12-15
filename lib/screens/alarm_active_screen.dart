@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/water_provider.dart';
 import '../config/app_constants.dart';
+import '../services/alarm_service.dart';
 import '../services/sound_service.dart';
 import '../widgets/alarms/alarm_cheat_warning_view.dart';
 
@@ -33,6 +34,8 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
     super.initState();
     _openedAt = DateTime.now();
     _currentTime = DateTime.now();
+    final presets = Provider.of<WaterProvider>(context, listen: false).quickPresets;
+    if (presets.isNotEmpty) _selectedAmount = presets.first;
 
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
@@ -72,6 +75,12 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
     super.dispose();
   }
 
+  void _snooze(WaterProvider provider) {
+    final id = provider.activeAlarm?.id;
+    if (id != null) unawaited(AlarmService().snoozeAlarm(id));
+    provider.snoozeActiveAlarm();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<WaterProvider>(context);
@@ -84,6 +93,7 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
     if (_showCheatWarning) {
       return AlarmCheatWarningView(
         initialRemainingSeconds: _cheatRemainingSeconds,
+        amountMl: _selectedAmount,
         onConfirmed: () {
           provider.dismissAlarm(_selectedAmount);
           ScaffoldMessenger.of(context).showSnackBar(
@@ -521,7 +531,18 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
                                   ),
                                 ),
 
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 4),
+                                TextButton.icon(
+                                  onPressed: () => _snooze(provider),
+                                  icon: const Icon(Icons.snooze_rounded, size: 18),
+                                  label: Text(
+                                    isEn ? 'Snooze 10 min' : '10 dk ertele',
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
                                 Text(
                                   isEn
                                       ? '🛡️ 5-second drink verification active'

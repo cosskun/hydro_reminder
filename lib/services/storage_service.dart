@@ -50,7 +50,6 @@ class StorageService {
   static const String _keyHotWeatherBoost = 'is_hot_weather_boost_active';
   static const String _keyIsSiriShortcutsEnabled = 'ios_siri_shortcuts_enabled';
   static const String _keyIsBackTapEnabled = 'ios_back_tap_enabled';
-  static const String _keyIsAutoFullScreenEnabled = 'ios_auto_fullscreen_enabled';
   static const String _keyAppleHealthEnabled = 'apple_health_sync_enabled';
   static const String _keyAppleHealthAutoGoal = 'apple_health_auto_goal_enabled';
   static const String _keyIsOngoingNotificationEnabled = 'ongoing_notification_enabled';
@@ -129,13 +128,34 @@ class StorageService {
   Future<List<WaterLog>> getWaterLogs() async {
     final prefs = _prefsSync;
     final stringList = prefs.getStringList(_keyWaterLogs) ?? [];
-    try {
-      return stringList
-          .map((item) => WaterLog.fromJson(jsonDecode(item) as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      return [];
+    return _decodeList(_keyWaterLogs, stringList, WaterLog.fromJson);
+  }
+
+  // Decode entry by entry so one bad record cannot wipe the rest. Unreadable
+  // entries are kept aside, because the next save overwrites the main list.
+  Future<List<T>> _decodeList<T>(
+    String key,
+    List<String> items,
+    T Function(Map<String, dynamic>) fromJson,
+  ) async {
+    final decoded = <T>[];
+    final broken = <String>[];
+    for (final item in items) {
+      try {
+        decoded.add(fromJson(jsonDecode(item) as Map<String, dynamic>));
+      } catch (_) {
+        broken.add(item);
+      }
     }
+    if (broken.isNotEmpty) {
+      final backupKey = '${key}_corrupt_backup';
+      final backup = <String>{
+        ...?_prefsSync.getStringList(backupKey),
+        ...broken,
+      };
+      await _prefsSync.setStringList(backupKey, backup.toList());
+    }
+    return decoded;
   }
 
   // Save alarms
@@ -154,13 +174,7 @@ class StorageService {
       return [];
     }
 
-    try {
-      return stringList
-          .map((item) => AlarmSetting.fromJson(jsonDecode(item) as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      return [];
-    }
+    return _decodeList(_keyAlarms, stringList, AlarmSetting.fromJson);
   }
 
   // Save notification settings
@@ -337,21 +351,6 @@ class StorageService {
     };
   }
 
-  // Save iOS Auto Full Screen Wakeup Setting
-  Future<void> saveAutoFullScreenEnabled(bool isEnabled) async {
-    final prefs = _prefsSync;
-    await prefs.setBool(_keyIsAutoFullScreenEnabled, isEnabled);
-  }
-
-  // Get iOS Auto Full Screen Wakeup Setting
-  bool getAutoFullScreenEnabled() {
-    try {
-      final prefs = _prefsSync;
-      return prefs.getBool(_keyIsAutoFullScreenEnabled) ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
 
   // Save Apple Health Settings
   Future<void> saveAppleHealthSettings({
@@ -493,6 +492,34 @@ class StorageService {
   Future<String> getCustomThemePreset() async {
     final prefs = _prefsSync;
     return prefs.getString(_keyCustomThemePreset) ?? 'ocean';
+  }
+
+  static const String _keyGoalHistory = 'daily_goal_history';
+  static const String _keyHealthSyncedIds = 'health_synced_log_ids';
+
+  Future<void> saveGoalHistory(Map<String, int> history) async {
+    await _prefsSync.setString(_keyGoalHistory, jsonEncode(history));
+  }
+
+  Future<Map<String, int>> getGoalHistory() async {
+    final raw = _prefsSync.getString(_keyGoalHistory);
+    if (raw == null) return {};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map((k, v) => MapEntry(k, v as int));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  Future<Set<String>> getHealthSyncedIds() async =>
+      {...?_prefsSync.getStringList(_keyHealthSyncedIds)};
+
+  Future<void> addHealthSyncedId(String id) async {
+    final ids = [...?_prefsSync.getStringList(_keyHealthSyncedIds), id];
+    // Only recent logs are ever re-synced, so the list can stay short
+    if (ids.length > 500) ids.removeRange(0, ids.length - 500);
+    await _prefsSync.setStringList(_keyHealthSyncedIds, ids);
   }
 
   // Clear all data

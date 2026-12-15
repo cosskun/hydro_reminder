@@ -116,14 +116,14 @@ void main() {
       expect(await service.shouldPromptReview(), isFalse);
     });
 
-    test('checkAndPromptIfEligible triggers only when streak >= 3 or badge unlocked', () async {
+    test('checkAndPromptIfEligible triggers only when streak >= 3', () async {
       final service = ReviewService();
-      // Streak < 3 and no badge -> not eligible
-      final notEligible = await service.checkAndPromptIfEligible(streak: 2, isNewBadgeUnlocked: false);
+      // Streak < 3 -> not eligible
+      final notEligible = await service.checkAndPromptIfEligible(streak: 2);
       expect(notEligible, isFalse);
 
       // Streak >= 3 -> eligible
-      final eligibleStreak = await service.checkAndPromptIfEligible(streak: 3, isNewBadgeUnlocked: false);
+      final eligibleStreak = await service.checkAndPromptIfEligible(streak: 3);
       expect(eligibleStreak, isTrue);
     });
   });

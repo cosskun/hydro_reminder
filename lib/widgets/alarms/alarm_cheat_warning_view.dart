@@ -12,12 +12,14 @@ class AlarmCheatWarningView extends StatefulWidget {
   final int initialRemainingSeconds;
   final VoidCallback onConfirmed;
   final VoidCallback onReturn;
+  final int amountMl;
 
   const AlarmCheatWarningView({
     super.key,
     this.initialRemainingSeconds = AlarmConstants.minDrinkDurationSeconds,
     required this.onConfirmed,
     required this.onReturn,
+    required this.amountMl,
   });
 
   @override
@@ -723,7 +725,7 @@ class _AlarmCheatWarningViewState extends State<AlarmCheatWarningView>
                                         Flexible(
                                           child: Text(
                                             isCountdownFinished
-                                                ? (isEn ? 'I Drank My Water Now (+250 ml)' : 'Şimdi Suyumu İçtim (+250 ml)')
+                                                ? (isEn ? 'I Drank My Water Now (+${widget.amountMl} ml)' : 'Şimdi Suyumu İçtim (+${widget.amountMl} ml)')
                                                 : (isEn ? 'Sip Your Water ($_remainingSeconds s)' : 'Suyunuzu Yudumlayın ($_remainingSeconds sn)'),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,

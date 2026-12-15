@@ -75,6 +75,62 @@ import ActivityKit
     }
   }
 
+  // Queue of water logged by App Intents; keys must match AppIntents.swift
+  private static let pendingLogsKey = "hydro_pending_water_logs"
+  private static let pendingLogsAccount = "hydro_pending_logs_v1"
+
+  private static func pendingLogsQuery(group: String) -> [String: Any] {
+    return [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: pendingLogsAccount,
+      kSecAttrAccessGroup as String: group
+    ]
+  }
+
+  private static func keychainPendingLogs(group: String) -> [[String: Any]] {
+    var query = pendingLogsQuery(group: group)
+    query[kSecReturnData as String] = true
+    query[kSecMatchLimit as String] = kSecMatchLimitOne
+    var item: CFTypeRef?
+    guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+          let data = item as? Data,
+          let logs = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+      return []
+    }
+    return logs
+  }
+
+  private static func pendingWaterLogs() -> [[String: Any]] {
+    var all = UserDefaults(suiteName: appGroupId)?.array(forKey: pendingLogsKey) as? [[String: Any]] ?? []
+    for group in keychainAccessGroups {
+      all += keychainPendingLogs(group: group)
+    }
+    var seen = Set<String>()
+    return all.filter { entry in
+      guard let id = entry["id"] as? String else { return false }
+      return seen.insert(id).inserted
+    }
+  }
+
+  private static func removePendingWaterLogs(_ ids: Set<String>) {
+    let isKept: ([String: Any]) -> Bool = { !ids.contains($0["id"] as? String ?? "") }
+
+    if let prefs = UserDefaults(suiteName: appGroupId) {
+      let stored = prefs.array(forKey: pendingLogsKey) as? [[String: Any]] ?? []
+      prefs.set(stored.filter(isKept), forKey: pendingLogsKey)
+    }
+    for group in keychainAccessGroups {
+      let logs = keychainPendingLogs(group: group)
+      if logs.isEmpty { continue }
+      guard let data = try? JSONSerialization.data(withJSONObject: logs.filter(isKept)) else { continue }
+      SecItemUpdate(
+        pendingLogsQuery(group: group) as CFDictionary,
+        [kSecValueData as String: data] as CFDictionary
+      )
+    }
+  }
+
   static func reloadWidgetsNow() {
     if #available(iOS 14.0, *) {
       #if canImport(WidgetKit)
@@ -218,6 +274,12 @@ import ActivityKit
         let uri = AppDelegate.pendingShortcutUri
         AppDelegate.pendingShortcutUri = nil
         result(uri)
+      } else if call.method == "getPendingWaterLogs" {
+        result(AppDelegate.pendingWaterLogs())
+      } else if call.method == "removePendingWaterLogs" {
+        let ids = (call.arguments as? [String: Any])?["ids"] as? [String] ?? []
+        AppDelegate.removePendingWaterLogs(Set(ids))
+        result(true)
       } else if call.method == "syncIosWidgetData" {
         if let args = call.arguments as? [String: Any] {
           AppDelegate.syncWidgetPayload(args)

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/water_provider.dart';
+import '../../services/alarm_service.dart';
 import 'settings_card_wrapper.dart';
 
 class NotificationSettingsCard extends StatelessWidget {
@@ -271,6 +272,26 @@ class NotificationSettingsCard extends StatelessWidget {
             ),
           ),
         ),
+        // Onboarding asks once; this lets the user grant what was skipped
+        if (!kIsWeb &&
+            defaultTargetPlatform == TargetPlatform.android &&
+            provider.isNotificationsEnabled)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () async {
+                await AlarmService().requestPermission();
+                onRequestPermission();
+              },
+              icon: const Icon(Icons.fullscreen_rounded, size: 18),
+              label: Text(
+                isEn
+                    ? 'Allow exact and full-screen alarms'
+                    : 'Tam ekran ve kesin alarm izni ver',
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
         const Divider(height: 16, thickness: 0.5),
         Builder(
           builder: (context) {

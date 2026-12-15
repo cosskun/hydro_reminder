@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/water_provider.dart';
 import '../../services/alarm_service.dart';
-import '../../services/storage_service.dart';
 
 class IosAlarmTipCard extends StatefulWidget {
   const IosAlarmTipCard({super.key});
@@ -15,33 +14,6 @@ class IosAlarmTipCard extends StatefulWidget {
 
 class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
   bool _isExpanded = false;
-  bool _isAutoFullScreenEnabled = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _isAutoFullScreenEnabled = StorageService().getAutoFullScreenEnabled();
-  }
-
-  Future<void> _disableAutoFullScreen(bool isEn) async {
-    setState(() {
-      _isAutoFullScreenEnabled = false;
-    });
-    await StorageService().saveAutoFullScreenEnabled(false);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          isEn
-              ? 'Auto full-screen wakeup turned off.'
-              : 'Otomatik tam ekran uyandırma kapatıldı.',
-        ),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   void _showShortcutsPermissionDialog(BuildContext context, bool isDark, bool isEn) {
     final primary = Theme.of(context).colorScheme.primary;
     showModalBottomSheet(
@@ -85,8 +57,8 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                         children: [
                           Text(
                             isEn
-                                ? 'Auto Full-Screen Setup'
-                                : 'Otomatik Tam Ekran Kurulumu',
+                                ? 'Shortcuts Setup Guide'
+                                : 'Kestirmeler Kurulum Rehberi',
                             style: TextStyle(
                               fontSize: 16.5,
                               fontWeight: FontWeight.bold,
@@ -134,8 +106,8 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                       Expanded(
                         child: Text(
                           isEn
-                              ? 'Apple iOS security prevents third-party apps from creating personal automations in the background without user consent. When you tap "Allow & Open Shortcuts", iOS Shortcuts will launch immediately so you can set it up in 3 easy steps:'
-                              : 'Apple iOS güvenlik ilkeleri gereği hiçbir uygulama kilit ekranı otomasyonunu arkada gizlice oluşturamaz. "İzin Ver & Kestirmeler\'i Aç" dediğinizde telefonunuzun Kestirmeler uygulaması doğrudan açılacaktır. Aşağıdaki 3 hızlı adımı bir defaya mahsus tamamlayabilirsiniz:',
+                              ? 'Apple iOS security prevents third-party apps from creating personal automations in the background without user consent. You can set up an automation yourself in 3 steps:'
+                              : 'Apple iOS güvenlik ilkeleri gereği hiçbir uygulama kilit ekranı otomasyonunu arkada gizlice oluşturamaz. Otomasyonu 3 adımda kendiniz kurabilirsiniz:',
                           style: TextStyle(
                             fontSize: 11.5,
                             height: 1.4,
@@ -176,8 +148,8 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                   emoji: '💧',
                   title: isEn ? 'Add Action > "Open HydroSoft"' : 'Eylem Ekle > "HydroSoft\'u Aç"',
                   desc: isEn
-                      ? 'Search for "HydroSoft" and choose "Open HydroSoft". Tap Done! iPhone will now wake directly into HydroSoft at alarm time.'
-                      : 'Arama kutusuna "HydroSoft" yazıp "HydroSoft\'u Aç" eylemini seçin ve Bitti\'ye basın. Saat geldiğinde ekranınız otomatik açılır!',
+                      ? 'Search for "HydroSoft" and choose "Open HydroSoft". Tap Done! HydroSoft then opens at that time; if the phone is locked you may need to unlock it first.'
+                      : 'Arama kutusuna "HydroSoft" yazıp "HydroSoft\'u Aç" eylemini seçin ve Bitti\'ye basın. Saat geldiğinde HydroSoft açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
                   isDark: isDark,
                   primary: primary,
                 ),
@@ -201,7 +173,7 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         child: Text(
-                          isEn ? 'Cancel' : 'Vazgeç / Reddet',
+                          isEn ? 'Close' : 'Kapat',
                           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                       ),
@@ -212,10 +184,6 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          setState(() {
-                            _isAutoFullScreenEnabled = true;
-                          });
-                          await StorageService().saveAutoFullScreenEnabled(true);
                           await AlarmService().openShortcutsApp();
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -232,7 +200,7 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                         },
                         icon: const Icon(Icons.open_in_new_rounded, size: 16),
                         label: Text(
-                          isEn ? 'Allow & Open' : 'İzin Ver & Aç',
+                          isEn ? 'Open Shortcuts' : 'Kestirmeler\'i Aç',
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                         ),
                         style: ElevatedButton.styleFrom(
@@ -444,96 +412,23 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                   const SizedBox(height: 8),
                   _buildTipItem(
                     emoji: '⚡',
-                    title: isEn ? 'Auto Full-Screen Wakeup (Apple Shortcuts)' : 'Otomatik Tam Ekran Uyandırma (Apple Kestirmeler)',
+                    title: isEn ? 'Open at alarm time (Apple Shortcuts)' : 'Alarm saatinde açma (Apple Kestirmeler)',
                     desc: isEn
-                        ? 'Want iPhone to wake up and open full screen without touching anything? In Apple Shortcuts > Automation > New Automation > Time of Day > Select "Run Immediately" > Add Action "Open HydroSoft". At alarm time, iOS automatically wakes the screen into HydroSoft!'
-                        : 'Bildirime basmadan telefonun doğrudan uyanıp tam ekran açılmasını isterseniz: Apple Kestirmeler (Shortcuts) > Otomasyon > Yeni Otomasyon > Günün Saati > "Hemen Çalıştır"ı seçin > "HydroSoft\'u Aç" eylemini bağlayın. Saat geldiğinde iPhone ekranı otomatik uyanıp tam ekran alarmı karşınıza çıkarır!',
+                        ? 'Want HydroSoft to open without tapping the notification? In Apple Shortcuts > Automation > New Automation > Time of Day > Select "Run Immediately" > Add Action "Open HydroSoft". At that time HydroSoft opens; if the phone is locked you may need to unlock it first.'
+                        : 'Bildirime basmadan HydroSoft\'un açılmasını isterseniz: Apple Kestirmeler (Shortcuts) > Otomasyon > Yeni Otomasyon > Günün Saati > "Hemen Çalıştır"ı seçin > "HydroSoft\'u Aç" eylemini bağlayın. Saat geldiğinde HydroSoft açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
                     isDark: isDark,
                   ),
                   const SizedBox(height: 14),
 
-                  // Toggle for Auto Full-Screen Wakeup
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1A263D) : Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: _isAutoFullScreenEnabled
-                            ? primaryColor.withValues(alpha: 0.6)
-                            : (isDark ? const Color(0xFF2A3C5A) : const Color(0xFFE2E8F0)),
-                        width: 1.2,
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _showShortcutsPermissionDialog(context, isDark, isEn),
+                      icon: const Icon(Icons.menu_book_rounded, size: 16),
+                      label: Text(
+                        isEn ? 'Shortcuts Setup Guide' : 'Kestirmeler Kurulum Rehberi',
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
                       ),
-                      boxShadow: [
-                        if (!isDark)
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: (_isAutoFullScreenEnabled ? Colors.amber : Colors.grey)
-                                .withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            _isAutoFullScreenEnabled ? '⚡' : '💤',
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                isEn
-                                    ? 'Auto Full-Screen Wakeup'
-                                    : 'Otomatik Tam Ekran Uyandırma',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _isAutoFullScreenEnabled
-                                    ? (isEn
-                                        ? 'Active • iPhone wakes at alarm time'
-                                        : 'Açık • Alarm saatinde ekran uyanır')
-                                    : (isEn
-                                        ? 'Off • Tap to set up with Shortcuts'
-                                        : 'Kapalı • Kestirmeler ile kurmak için açın'),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: _isAutoFullScreenEnabled
-                                      ? (isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7))
-                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                                  fontWeight: _isAutoFullScreenEnabled ? FontWeight.w600 : FontWeight.normal,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch.adaptive(
-                          value: _isAutoFullScreenEnabled,
-                          activeColor: primaryColor,
-                          onChanged: (val) {
-                            if (val) {
-                              _showShortcutsPermissionDialog(context, isDark, isEn);
-                            } else {
-                              _disableAutoFullScreen(isEn);
-                            }
-                          },
-                        ),
-                      ],
                     ),
                   ),
                 ],

@@ -11,6 +11,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import '../providers/water_provider.dart';
 import '../models/alarm_setting.dart';
 import 'widget_service.dart';
+import 'sound_service.dart';
+import '../l10n/app_translations.dart';
 
 class AlarmService with WidgetsBindingObserver {
   static final AlarmService _instance = AlarmService._internal();
@@ -46,6 +48,19 @@ class AlarmService with WidgetsBindingObserver {
   static const int _ongoingNotificationId = 9999;
   static const int _smartPacingMiddayId = 8801;
   static const int _smartPacingEveningId = 8802;
+
+  // Reminders carry live numbers, so they cannot simply repeat daily. Instead a
+  // week is queued, so they keep arriving even if the app is not opened.
+  static const int _reminderDaysAhead = 7;
+  static const int _endOfDaySeriesId = 2000000;
+  static const int _middaySeriesId = 2000100;
+  static const int _eveningSeriesId = 2000200;
+
+  static List<int> _seriesIds(int seriesId) =>
+      [for (var day = 1; day < _reminderDaysAhead; day++) seriesId + day];
+
+  String _t(String key) =>
+      AppTranslations.get(key, lang: _provider?.language ?? 'tr');
 
   // Initialize notifications, channel, permissions, and timezone settings
   Future<void> initialize(WaterProvider provider) async {
@@ -92,18 +107,27 @@ class AlarmService with WidgetsBindingObserver {
             actions: <DarwinNotificationAction>[
               DarwinNotificationAction.plain(
                 'action_open_fullscreen_alarm',
-                '🚨 Tam Ekran Alarmı Aç',
+                _t('notif_action_open'),
+                options: <DarwinNotificationActionOption>{
+                  DarwinNotificationActionOption.foreground,
+                },
+              ),
+              // Both actions need `foreground`: without it iOS routes the tap
+              // to a background isolate handler, which this app does not
+              // register, and the tap is silently lost.
+              DarwinNotificationAction.plain(
+                'action_log_250',
+                _t('notif_action_log'),
                 options: <DarwinNotificationActionOption>{
                   DarwinNotificationActionOption.foreground,
                 },
               ),
               DarwinNotificationAction.plain(
-                'action_log_250',
-                '💧 250 ml Su İçtim',
-              ),
-              DarwinNotificationAction.plain(
                 'action_snooze_10',
-                '⏰ 10 Dakika Ertele',
+                _t('notif_action_snooze'),
+                options: <DarwinNotificationActionOption>{
+                  DarwinNotificationActionOption.foreground,
+                },
               ),
             ],
             options: <DarwinNotificationCategoryOption>{
@@ -123,46 +147,10 @@ class AlarmService with WidgetsBindingObserver {
       await _notificationsPlugin.initialize(
         settings: initializationSettings,
         onDidReceiveNotificationResponse: (NotificationResponse response) {
-          final actionId = response.actionId;
-          final payload = response.payload;
-
-          if (actionId != null) {
-            if (actionId == 'action_log_250') {
-              _provider?.addWater(250);
-              if (payload != null && payload.startsWith('alarm_')) {
-                final alarmId = payload.substring(6);
-                cancelAlarmFollowUps(alarmId);
-              }
-              return;
-            } else if (actionId.startsWith('action_log_')) {
-              final amount = int.tryParse(actionId.substring(11));
-              if (amount != null && amount > 0) {
-                _provider?.addWater(amount);
-              }
-              if (payload != null && payload.startsWith('alarm_')) {
-                final alarmId = payload.substring(6);
-                cancelAlarmFollowUps(alarmId);
-              }
-              return;
-            } else if (actionId == 'action_snooze_10') {
-              if (payload != null && payload.startsWith('alarm_')) {
-                final alarmId = payload.substring(6);
-                cancelAlarmFollowUps(alarmId);
-              }
-              return;
-            } else if (actionId == 'action_open_fullscreen_alarm') {
-              if (payload != null && payload.startsWith('alarm_')) {
-                final alarmId = payload.substring(6);
-                _triggerAlarmFromPayload(alarmId);
-              }
-              return;
-            }
-          }
-
-          if (payload != null && payload.startsWith('alarm_')) {
-            final alarmId = payload.substring(6); // Remove prefix
-            _triggerAlarmFromPayload(alarmId);
-          }
+          unawaited(handleNotificationResponse(
+            actionId: response.actionId,
+            payload: response.payload,
+          ));
         },
       );
 
@@ -221,6 +209,13 @@ class AlarmService with WidgetsBindingObserver {
           await provider.syncNotificationPermissionFromOS(false);
         } else if (provider.isNotificationsEnabled) {
           await syncNotifications(provider.alarms);
+          // provider.init() runs before the plugin and timezone are ready, so
+          // pacing reminders have to be scheduled here.
+          await scheduleSmartPacingNotifications(
+            isEnabled: provider.isSmartPacingEnabled,
+            consumedMl: provider.todayConsumed,
+            dailyGoalMl: provider.dailyGoal,
+          );
           await scheduleEndOfDayNotification(
             isEnabled: provider.isEndOfDayEnabled,
             hour: provider.endOfDayHour,
@@ -236,11 +231,10 @@ class AlarmService with WidgetsBindingObserver {
       final NotificationAppLaunchDetails? launchDetails =
           await _notificationsPlugin.getNotificationAppLaunchDetails();
       if (launchDetails != null && launchDetails.didNotificationLaunchApp) {
-        final payload = launchDetails.notificationResponse?.payload;
-        if (payload != null && payload.startsWith('alarm_')) {
-          final alarmId = payload.substring(6);
-          _triggerAlarmFromPayload(alarmId);
-        }
+        await handleNotificationResponse(
+          actionId: launchDetails.notificationResponse?.actionId,
+          payload: launchDetails.notificationResponse?.payload,
+        );
       }
     } catch (e) {
       debugPrint('AlarmService initialization error: $e');
@@ -282,10 +276,107 @@ class AlarmService with WidgetsBindingObserver {
           id: alarmId,
           hour: DateTime.now().hour,
           minute: DateTime.now().minute,
-          label: 'Su Zamanı Geldi! 💧',
+          label: _t('alarm_fallback_label'),
         ),
       );
     }
+  }
+
+  // Route a notification tap or action button, both while running and on cold start
+  @visibleForTesting
+  Future<void> handleNotificationResponse({
+    String? actionId,
+    String? payload,
+  }) async {
+    final alarmId = payload != null && payload.startsWith('alarm_')
+        ? payload.substring(6)
+        : null;
+
+    if (actionId != null && actionId.startsWith('action_log_')) {
+      final amount = int.tryParse(actionId.substring(11));
+      if (alarmId != null) {
+        markAlarmHandledForToday(alarmId);
+        unawaited(cancelAlarmFollowUps(alarmId));
+        unawaited(cancelSnooze(alarmId));
+      }
+      if (amount == null || amount <= 0) return;
+      // Opening the app may already have put the full-screen alarm up
+      if (alarmId != null && _provider?.activeAlarm?.id == alarmId) {
+        _provider!.dismissAlarm(amount);
+      } else {
+        await _provider?.addWater(amount);
+      }
+      return;
+    }
+
+    if (alarmId == null) return;
+
+    if (actionId == 'action_snooze_10') {
+      await snoozeAlarm(alarmId);
+      return;
+    }
+
+    _triggerAlarmFromPayload(alarmId);
+  }
+
+  // Outside the alarm ID range, so a reschedule can tell snoozes apart
+  int _snoozeNotificationId(dynamic id) =>
+      _deterministicNotificationId(id) + 1000000;
+
+  // Ring the alarm again once, after [delay]
+  Future<void> snoozeAlarm(
+    String alarmId, {
+    Duration delay = const Duration(minutes: 10),
+  }) async {
+    markAlarmHandledForToday(alarmId);
+    unawaited(cancelAlarmFollowUps(alarmId));
+    if (_provider?.activeAlarm?.id == alarmId) {
+      _provider!.snoozeActiveAlarm();
+    }
+    if (kIsWeb) return;
+
+    final alarm = _provider?.alarms.where((a) => a.id == alarmId).firstOrNull;
+    final details = NotificationDetails(
+      android: _androidAlarmDetails(alarm),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBanner: true,
+        presentList: true,
+        presentSound: true,
+        sound: '${_bundledSoundName(alarm)}.wav',
+        interruptionLevel: InterruptionLevel.timeSensitive,
+        categoryIdentifier: 'alarm_category',
+      ),
+    );
+
+    Future<void> schedule(AndroidScheduleMode mode) {
+      return _notificationsPlugin.zonedSchedule(
+        id: _snoozeNotificationId(alarmId),
+        title: _t('notif_alarm_title'),
+        body: _t('notif_snooze_body'),
+        scheduledDate: tz.TZDateTime.now(tz.local).add(delay),
+        notificationDetails: details,
+        androidScheduleMode: mode,
+        payload: 'alarm_$alarmId',
+      );
+    }
+
+    try {
+      await schedule(AndroidScheduleMode.alarmClock);
+    } catch (_) {
+      try {
+        await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+      } catch (e) {
+        debugPrint('snoozeAlarm error: $e');
+      }
+    }
+  }
+
+  Future<void> cancelSnooze(dynamic id) async {
+    if (kIsWeb) return;
+    try {
+      await _notificationsPlugin.cancel(id: _snoozeNotificationId(id));
+    } catch (_) {}
   }
 
   // Immediate check for due or recently fired unacknowledged alarms
@@ -405,6 +496,41 @@ class AlarmService with WidgetsBindingObserver {
     } catch (_) {}
   }
 
+  // A notification can only play a bundled sound, so a custom file falls back
+  String _bundledSoundName(AlarmSetting? alarm) {
+    const fallback = 'sound_alarm_ring';
+    if (alarm == null || alarm.isCustomSound) return fallback;
+    final name = alarm.soundPath.split('/').last.replaceAll('.wav', '');
+    return name.isEmpty ? fallback : name;
+  }
+
+  // Android fixes the sound per channel, hence one channel for each sound
+  AndroidNotificationDetails _androidAlarmDetails(
+    AlarmSetting? alarm, {
+    StyleInformation? styleInformation,
+  }) {
+    final sound = _bundledSoundName(alarm);
+    final label = SoundService.presetSounds
+        .where((preset) => preset.path.endsWith('$sound.wav'))
+        .map((preset) => preset.name)
+        .firstOrNull;
+    return AndroidNotificationDetails(
+      '${_channelId}_$sound',
+      label == null ? _channelName : '$_channelName ($label)',
+      channelDescription: _channelDesc,
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound(sound),
+      enableVibration: true,
+      fullScreenIntent: true,
+      category: AndroidNotificationCategory.alarm,
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      visibility: NotificationVisibility.public,
+      styleInformation: styleInformation,
+    );
+  }
+
   // Synchronize Flutter local scheduled notifications with active alarms
   Future<void> syncNotifications(List<AlarmSetting> alarms) async {
     if (kIsWeb) return;
@@ -417,10 +543,21 @@ class AlarmService with WidgetsBindingObserver {
       // 1. Purge all previously scheduled alarm notifications (including legacy random hashCode duplicates)
       try {
         final pending = await _notificationsPlugin.pendingNotificationRequests();
+        // Everything that is not a daily alarm must survive the purge
+        final keep = <int>{
+          _endOfDayNotificationId,
+          _ongoingNotificationId,
+          _sleepTipNotificationId,
+          _smartPacingMiddayId,
+          _smartPacingEveningId,
+          ..._seriesIds(_endOfDaySeriesId),
+          ..._seriesIds(_middaySeriesId),
+          ..._seriesIds(_eveningSeriesId),
+          for (final alarm in allAlarms)
+            if (alarm.isEnabled) _snoozeNotificationId(alarm.id),
+        };
         for (final req in pending) {
-          if (req.id != _endOfDayNotificationId &&
-              req.id != _ongoingNotificationId &&
-              req.id != _sleepTipNotificationId) {
+          if (!keep.contains(req.id)) {
             await _notificationsPlugin.cancel(id: req.id);
           }
         }
@@ -449,9 +586,8 @@ class AlarmService with WidgetsBindingObserver {
         }
 
         final id = _deterministicNotificationId(alarm.id);
-        final title = '🚨 Su Zamanı Geldi! 💧';
-        final body =
-            '${alarm.label} saati geldi! Tam ekran alarmı kapatmak için dokunun ve suyunuzu için.';
+        final title = _t('notif_alarm_title');
+        final body = _t('notif_alarm_body').replaceAll('{label}', alarm.label);
 
         final now = tz.TZDateTime.now(tz.local);
         var scheduledDate = tz.TZDateTime(
@@ -468,34 +604,17 @@ class AlarmService with WidgetsBindingObserver {
           scheduledDate = scheduledDate.add(const Duration(days: 1));
         }
 
-        const alarmTitle = '💧 Su İçme Vakti!';
-        const alarmBody = 'Hidrasyon hedefin seni bekliyor. Hemen bir bardak su içerek tazelen!';
-        const androidDetails = AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: true,
-          enableVibration: true,
-          fullScreenIntent: true,
-          category: AndroidNotificationCategory.alarm,
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-          visibility: NotificationVisibility.public,
+        final alarmTitle = _t('notif_alarm_big_title');
+        final alarmBody = _t('notif_alarm_big_body');
+        final androidDetails = _androidAlarmDetails(
+          alarm,
           styleInformation: BigTextStyleInformation(
             alarmBody,
             contentTitle: alarmTitle,
           ),
         );
 
-        // Determine sound file name for iOS (use user-selected sound or fall back to high-volume alarm chime)
-        final String soundFileName;
-        if (!alarm.isCustomSound && alarm.soundPath.isNotEmpty) {
-          final extracted = alarm.soundPath.split('/').last;
-          soundFileName = extracted.isNotEmpty ? extracted : 'sound_alarm_ring.wav';
-        } else {
-          soundFileName = 'sound_alarm_ring.wav';
-        }
+        final soundFileName = '${_bundledSoundName(alarm)}.wav';
 
         final darwinDetails = DarwinNotificationDetails(
           presentAlert: true,
@@ -630,6 +749,7 @@ class AlarmService with WidgetsBindingObserver {
     try {
       await _notificationsPlugin.cancel(id: _endOfDayNotificationId);
     } catch (_) {}
+    await _cancelSeries(_endOfDaySeriesId);
 
     if (!isEnabled) return;
 
@@ -729,6 +849,56 @@ class AlarmService with WidgetsBindingObserver {
         );
       } catch (_) {}
     }
+
+    await _scheduleSeries(
+      seriesId: _endOfDaySeriesId,
+      firstDate: scheduledDate,
+      title: title,
+      body: isEn
+          ? 'How is your water today? Your daily goal is $dailyGoalMl ml. 💧'
+          : 'Bugün su durumun nasıl? Günlük hedefin $dailyGoalMl ml. 💧',
+      details: notificationDetails,
+      payload: 'summary_end_of_day',
+    );
+  }
+
+  Future<void> _cancelSeries(int seriesId) async {
+    for (final id in _seriesIds(seriesId)) {
+      try {
+        await _notificationsPlugin.cancel(id: id);
+      } catch (_) {}
+    }
+  }
+
+  // The days after [firstDate], with text that holds whatever was logged
+  Future<void> _scheduleSeries({
+    required int seriesId,
+    required tz.TZDateTime firstDate,
+    required String title,
+    required String body,
+    required NotificationDetails details,
+    required String payload,
+  }) async {
+    for (var day = 1; day < _reminderDaysAhead; day++) {
+      try {
+        await _notificationsPlugin.zonedSchedule(
+          id: seriesId + day,
+          title: title,
+          body: body,
+          scheduledDate: tz.TZDateTime(
+            tz.local,
+            firstDate.year,
+            firstDate.month,
+            firstDate.day + day,
+            firstDate.hour,
+            firstDate.minute,
+          ),
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          payload: payload,
+        );
+      } catch (_) {}
+    }
   }
 
   // Schedule smart adaptive pacing reminders based on daytime progress
@@ -743,6 +913,8 @@ class AlarmService with WidgetsBindingObserver {
       await _notificationsPlugin.cancel(id: _smartPacingMiddayId);
       await _notificationsPlugin.cancel(id: _smartPacingEveningId);
     } catch (_) {}
+    await _cancelSeries(_middaySeriesId);
+    await _cancelSeries(_eveningSeriesId);
 
     if (!isEnabled) return;
 
@@ -750,16 +922,19 @@ class AlarmService with WidgetsBindingObserver {
     final percent = dailyGoalMl > 0 ? ((consumedMl * 100) / dailyGoalMl).round() : 0;
     final isEn = (_provider?.language ?? 'tr') == 'en';
 
+    // Goal already met: today's two nudges are skipped, the queue starts tomorrow
+    final bool goalMet = dailyGoalMl > 0 && consumedMl >= dailyGoalMl;
+
     // Slot 1: Midday Pacing (14:00)
     var middayDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, 14, 0);
-    final bool isMiddayTomorrow = middayDate.isBefore(now);
+    final bool isMiddayTomorrow = goalMet || middayDate.isBefore(now);
     if (isMiddayTomorrow) {
       middayDate = middayDate.add(const Duration(days: 1));
     }
 
     // Slot 2: Evening Pacing (18:30)
     var eveningDate = tz.TZDateTime(tz.local, now.year, now.month, now.day, 18, 30);
-    final bool isEveningTomorrow = eveningDate.isBefore(now);
+    final bool isEveningTomorrow = goalMet || eveningDate.isBefore(now);
     if (isEveningTomorrow) {
       eveningDate = eveningDate.add(const Duration(days: 1));
     }
@@ -854,6 +1029,44 @@ class AlarmService with WidgetsBindingObserver {
         payload: 'smart_pacing_evening',
       );
     } catch (_) {}
+
+    // Generic texts: the ones above may quote today's percentage
+    NotificationDetails seriesDetails(String title, String body) =>
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            _tipsChannelId,
+            _tipsChannelName,
+            channelDescription: _tipsChannelDesc,
+            importance: Importance.high,
+            priority: Priority.high,
+            styleInformation: BigTextStyleInformation(body, contentTitle: title),
+          ),
+          iOS: darwinDetails,
+        );
+
+    final middaySeriesBody = isEn
+        ? 'Midday is here! Take a fresh glass of water to keep your energy high! 🧊'
+        : 'Günün ortası geldi! Enerjini yüksek tutmak için bir bardak taze su al! 🧊';
+    final eveningSeriesBody = isEn
+        ? 'Evening is approaching! Don\'t forget to complete your daily water target. 💧'
+        : 'Akşam yaklaşıyor! Günlük su hedefini tamamlamayı unutma! 💧';
+
+    await _scheduleSeries(
+      seriesId: _middaySeriesId,
+      firstDate: middayDate,
+      title: middayTitle,
+      body: middaySeriesBody,
+      details: seriesDetails(middayTitle, middaySeriesBody),
+      payload: 'smart_pacing_midday',
+    );
+    await _scheduleSeries(
+      seriesId: _eveningSeriesId,
+      firstDate: eveningDate,
+      title: eveningTitle,
+      body: eveningSeriesBody,
+      details: seriesDetails(eveningTitle, eveningSeriesBody),
+      payload: 'smart_pacing_evening',
+    );
   }
 
   // Schedule a test alarm with delay to test lockscreen / background wakeup
@@ -891,8 +1104,8 @@ class AlarmService with WidgetsBindingObserver {
     try {
       await _notificationsPlugin.zonedSchedule(
         id: 999,
-        title: 'Su Zamanı Geldi! 💧',
-        body: 'Kapatılamayan alarm testi. Bir bardak su içelim!',
+        title: _t('notif_alarm_title'),
+        body: _t('notif_test_body'),
         scheduledDate: scheduledDate,
         notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.alarmClock,
@@ -902,8 +1115,8 @@ class AlarmService with WidgetsBindingObserver {
       try {
         await _notificationsPlugin.zonedSchedule(
           id: 999,
-          title: 'Su Zamanı Geldi! 💧',
-          body: 'Kapatılamayan alarm testi. Bir bardak su içelim!',
+          title: _t('notif_alarm_title'),
+          body: _t('notif_test_body'),
           scheduledDate: scheduledDate,
           notificationDetails: notificationDetails,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -948,8 +1161,8 @@ class AlarmService with WidgetsBindingObserver {
 
     await _notificationsPlugin.show(
       id: 999,
-      title: 'Test Uyarısı 💧',
-      body: 'Kapatılamayan alarm testi. Tıklayıp onaylayın.',
+      title: _t('notif_test_title'),
+      body: _t('notif_test_body'),
       notificationDetails: details,
       payload: 'alarm_test_id',
     );
@@ -1065,6 +1278,8 @@ class AlarmService with WidgetsBindingObserver {
             .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         final notifStatus = await androidImpl?.requestNotificationsPermission();
         await androidImpl?.requestExactAlarmsPermission();
+        // Android 14+ needs a separate grant for the full-screen alarm
+        await androidImpl?.requestFullScreenIntentPermission();
         return notifStatus ?? false;
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosImpl = _notificationsPlugin
@@ -1115,6 +1330,7 @@ class AlarmService with WidgetsBindingObserver {
       await _notificationsPlugin.cancel(id: _deterministicNotificationId(id));
       await _notificationsPlugin.cancel(id: id.hashCode);
       await cancelAlarmFollowUps(id);
+      await cancelSnooze(id);
     } catch (_) {}
   }
 

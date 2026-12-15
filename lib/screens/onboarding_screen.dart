@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../l10n/app_translations.dart';
 import '../providers/water_provider.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -15,6 +16,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final TextEditingController _weightController = TextEditingController(text: '70');
   
   int? _calculatedGoal;
+
+  // Stored gender values stay Turkish; only the labels are translated
+  static const Map<String, String> _genderKeys = {
+    'Erkek': 'ob_male',
+    'Kadın': 'ob_female',
+    'Diğer': 'ob_other',
+  };
+
+  String _t(String key) => AppTranslations.get(
+        key,
+        lang: Provider.of<WaterProvider>(context, listen: false).language,
+      );
 
   void _calculateAndShowGoal() {
     final age = int.tryParse(_ageController.text.trim()) ?? 25;
@@ -68,13 +81,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const FittedBox(
+                  FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '💧 Günlük Hedefiniz Belirlendi! 💧',
+                      _t('ob_goal_ready'),
                       maxLines: 1,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
                         color: Colors.blueAccent,
@@ -95,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Cinsiyet: $_selectedGender  •  Yaş: $age  •  Kilo: $weight kg',
+                    '${_t('ob_gender')}: ${_t(_genderKeys[_selectedGender]!)}  •  ${_t('ob_age')}: $age  •  ${_t('ob_weight')}: $weight kg',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13.5,
@@ -103,10 +116,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
-                    'Bu hedef, EFSA ve WHO kılavuzları doğrultusunda vücut kütlenize göre hesaplanmıştır.\n(Bilgilendirme amaçlıdır; tıbbi tavsiye yerine geçmez. Özel sağlık durumunuz varsa doktorunuza danışınız.)',
+                  Text(
+                    _t('ob_goal_note'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       color: Colors.grey,
                       height: 1.35,
@@ -134,9 +147,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       elevation: 2,
                     ),
-                    child: const Text(
-                      'Uygulamaya Başla 🚀',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    child: Text(
+                      _t('ob_start'),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -158,6 +171,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<WaterProvider>(context);
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -177,7 +191,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: 16),
+                // Language can only be changed here before Settings exists
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => provider.updateLanguage(
+                      provider.language == 'en' ? 'tr' : 'en',
+                    ),
+                    icon: const Icon(Icons.language_rounded, size: 18),
+                    label: Text(provider.language == 'en' ? 'Türkçe' : 'English'),
+                  ),
+                ),
                 // Pulsing Icon / Logo area
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -209,7 +233,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Sağlıklı bir yaşam için kişisel hidrasyon asistanınız',
+                  _t('ob_subtitle'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -236,7 +260,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Profil Bilgileriniz',
+                        _t('ob_profile'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -245,9 +269,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: 16),
                       // Gender selection
-                      const Text(
-                        'Cinsiyet',
-                        style: TextStyle(
+                      Text(
+                        _t('ob_gender'),
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: Colors.grey,
@@ -282,7 +306,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      gender,
+                                      _t(_genderKeys[gender]!),
                                       style: TextStyle(
                                         color: isSelected ? Colors.white : Colors.blue.shade900,
                                         fontWeight: FontWeight.bold,
@@ -304,9 +328,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Yaş',
-                                  style: TextStyle(
+                                Text(
+                                  _t('ob_age'),
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.grey,
@@ -317,7 +341,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   controller: _ageController,
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
-                                    suffixText: 'yıl',
+                                    suffixText: _t('ob_age_unit'),
                                     filled: true,
                                     fillColor: Colors.blue.shade50.withValues(alpha: 0.3),
                                     border: OutlineInputBorder(
@@ -339,9 +363,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Kilo',
-                                  style: TextStyle(
+                                Text(
+                                  _t('ob_weight'),
+                                  style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.grey,
@@ -385,20 +409,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           elevation: 3,
                           shadowColor: Colors.blue.shade300,
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Flexible(
                               child: Text(
-                                'Hedefimi Hesapla',
+                                _t('ob_calculate'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_forward_rounded, size: 18),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward_rounded, size: 18),
                           ],
                         ),
                       ),

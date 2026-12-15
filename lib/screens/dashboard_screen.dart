@@ -76,6 +76,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
       });
     }
 
+    if (provider.shieldUsedNotice) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && provider.shieldUsedNotice) {
+          provider.clearShieldNotice();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppTranslations.get('streak_shield_auto', lang: provider.language)),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 5),
+            ),
+          );
+        }
+      });
+    }
+
     // Check if a badge was just unlocked and celebrate (guarded against duplicate dialog stacking)
     if (provider.newlyUnlockedBadge != null && !_isShowingBadgeDialog) {
       final badge = provider.newlyUnlockedBadge!;

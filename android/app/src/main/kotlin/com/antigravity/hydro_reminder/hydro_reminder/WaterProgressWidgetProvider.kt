@@ -70,6 +70,7 @@ class WaterProgressWidgetProvider : HomeWidgetProvider() {
     companion object {
         fun buildProgressViews(context: Context, widgetData: SharedPreferences): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.water_progress_widget)
+            WidgetDayRollover.apply(widgetData)
 
             val consumed = widgetData.getInt("todayConsumed", 0)
             val goal = widgetData.getInt("dailyGoal", 2500)

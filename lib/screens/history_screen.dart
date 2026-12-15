@@ -34,7 +34,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   // Calculate past 7 days statistics for custom chart
-  List<Map<String, dynamic>> _getLast7DaysStats(List<WaterLog> logs, int dailyGoal, {bool isEn = false}) {
+  List<Map<String, dynamic>> _getLast7DaysStats(List<WaterLog> logs, int Function(DateTime) goalFor, {bool isEn = false}) {
     final List<Map<String, dynamic>> stats = [];
     final now = DateTime.now();
     final dayFormat = DateFormat('E', isEn ? 'en_US' : 'tr_TR'); // E.g., Pzt, Sal, Çar...
@@ -50,6 +50,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               log.timestamp.day == targetDate.day)
           .fold(0, (sum, log) => sum + log.amountMl);
 
+      final dailyGoal = goalFor(targetDate);
       final percentage = dailyGoal > 0 ? (dayTotal / dailyGoal).clamp(0.0, 1.2) : 0.0;
 
       stats.add({
@@ -73,7 +74,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp)); // Newest first
 
     final groupedLogs = _groupLogsByDay(sortedLogs);
-    final last7Days = _getLast7DaysStats(provider.logs, provider.dailyGoal, isEn: isEn);
+    final last7Days = _getLast7DaysStats(
+      provider.logs,
+      // Today includes the boosts, past days keep their own base goal
+      (day) => DateUtils.isSameDay(day, DateTime.now())
+          ? provider.dailyGoal
+          : provider.baseGoalFor(day),
+      isEn: isEn,
+    );
     final badges = provider.badges;
     final unlockedCount = badges.where((b) => b.isUnlocked).length;
 
@@ -189,8 +197,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       const SizedBox(height: 2),
                       Text(
                         isEn
-                            ? '1 free shield refilled every week. Protects your streak on days you miss your goal.'
-                            : 'Her hafta 1 ücretsiz kalkan yenilenir. Hedefinizi kaçırdığınız günlerde serinizi korur.',
+                            ? '1 free shield every week. If you miss a day, it is used automatically when you open the app the next day.'
+                            : 'Her hafta 1 ücretsiz kalkan yenilenir. Bir günü kaçırırsanız, ertesi gün uygulamayı açtığınızda otomatik kullanılır.',
                         style: TextStyle(
                           fontSize: 11,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF047857),

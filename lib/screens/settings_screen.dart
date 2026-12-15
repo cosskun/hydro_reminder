@@ -1,5 +1,5 @@
 import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb, TargetPlatform, listEquals;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/water_provider.dart';
@@ -32,6 +32,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   late TextEditingController _preset3Controller;
   bool _isInitialized = false;
   bool _hasNotificationPermission = true;
+  List<int> _shownPresets = const [];
 
   @override
   void initState() {
@@ -52,7 +53,17 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       _preset1Controller = TextEditingController(text: provider.preset1.toString());
       _preset2Controller = TextEditingController(text: provider.preset2.toString());
       _preset3Controller = TextEditingController(text: provider.preset3.toString());
+      _shownPresets = [provider.preset1, provider.preset2, provider.preset3];
       _isInitialized = true;
+    }
+
+    // This tab stays alive, so follow buttons added or removed on the dashboard
+    final presets = [provider.preset1, provider.preset2, provider.preset3];
+    if (!listEquals(presets, _shownPresets)) {
+      _preset1Controller.text = presets[0].toString();
+      _preset2Controller.text = presets[1].toString();
+      _preset3Controller.text = presets[2].toString();
+      _shownPresets = presets;
     }
   }
 
@@ -176,8 +187,21 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     final p3 = int.tryParse(_preset3Controller.text) ?? 500;
 
     final provider = Provider.of<WaterProvider>(context, listen: false);
-    provider.updatePresets(p1, p2, p3);
     final isEn = provider.language == 'en';
+    if (![p1, p2, p3].every(WaterProvider.isValidPreset)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEn
+                ? 'Amounts must be between 1 and ${WaterProvider.maxPresetMl} ml.'
+                : 'Miktarlar 1 ile ${WaterProvider.maxPresetMl} ml arasında olmalı.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    provider.updatePresets(p1, p2, p3);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

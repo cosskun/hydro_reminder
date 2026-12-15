@@ -19,13 +19,37 @@ class MainActivity: FlutterFragmentActivity() {
     private var pendingShortcutUri: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Reopening from Recents (or a recreated activity) redelivers the old
+        // intent; its deep link was already handled and would log water again.
+        val fromHistory =
+            (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (savedInstanceState != null || fromHistory) {
+            intent.data = null
+        } else {
+            showOverLockScreenForAlarm(intent)
+        }
         super.onCreate(savedInstanceState)
         extractShortcutUri(intent)
+    }
+
+    // Only an alarm may appear over the lock screen, never the app in general
+    private fun showOverLockScreenForAlarm(intent: android.content.Intent) {
+        val isAlarm = intent.action == "SELECT_NOTIFICATION" &&
+            intent.getStringExtra("payload")?.startsWith("alarm_") == true
+        if (isAlarm) setOverLockScreen(true)
+    }
+
+    private fun setOverLockScreen(enabled: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(enabled)
+            setTurnScreenOn(enabled)
+        }
     }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        showOverLockScreenForAlarm(intent)
         val uriStr = extractShortcutUri(intent)
         if (uriStr != null && methodChannel != null) {
             pendingShortcutUri = null
@@ -50,6 +74,10 @@ class MainActivity: FlutterFragmentActivity() {
         methodChannel = channel
         channel.setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "endAlarmScreen" -> {
+                        setOverLockScreen(false)
+                        result.success(true)
+                    }
                     "vibrateAlarm" -> {
                         triggerHardwareAlarmVibration()
                         result.success(true)

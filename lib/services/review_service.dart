@@ -58,17 +58,10 @@ class ReviewService {
     }
   }
 
-  // High-impact trigger check: 3-day streak reached OR new badge unlocked
-  Future<bool> checkAndPromptIfEligible({
-    required int streak,
-    bool isNewBadgeUnlocked = false,
-  }) async {
+  // Ask only once the user has kept a 3-day streak
+  Future<bool> checkAndPromptIfEligible({required int streak}) async {
     if (!await shouldPromptReview()) return false;
-
-    // Condition 1: 3-day streak or more
-    // Condition 2: New badge unlocked
-    final isEligible = streak >= 3 || isNewBadgeUnlocked;
-    if (!isEligible) return false;
+    if (streak < 3) return false;
 
     await promptReview();
     return true;

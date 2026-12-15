@@ -65,6 +65,7 @@ class WaterQuickSettingsTileService : TileService() {
     private fun updateTileState() {
         val tile = qsTile ?: return
         val homePrefs = getSharedPreferences("HomeWidgetPreferences", MODE_PRIVATE)
+        WidgetDayRollover.apply(homePrefs)
         val p1 = getSafeInt(homePrefs, "preset1", 200).let { if (it > 0) it else 200 }
         val p1Emoji = homePrefs.getString("preset1Emoji", "🥛") ?: "🥛"
         val consumed = getSafeInt(homePrefs, "todayConsumed", 0)

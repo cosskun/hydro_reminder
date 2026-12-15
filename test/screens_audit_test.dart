@@ -117,8 +117,8 @@ void main() {
       expect(find.text('Bugün nasılsın?'), findsOneWidget);
 
       // Verify Boost Action Chips: Spor and Sıcak Hava
-      final sportChip = find.text('Spor (+500ml)');
-      final heatChip = find.text('Sıcak Hava (+300ml)');
+      final sportChip = find.text('Spor bonusu +500');
+      final heatChip = find.text('Sıcak bonusu +300');
       expect(sportChip, findsOneWidget);
       expect(heatChip, findsOneWidget);
 
@@ -354,7 +354,9 @@ void main() {
 
       expect(find.text('Su Zamanı'), findsOneWidget);
       expect(find.text('Su İçtim'), findsOneWidget);
-      expect(find.text('+250 ml'), findsOneWidget);
+      // The first quick preset comes preselected
+      expect(find.text('+200 ml'), findsWidgets);
+      expect(find.text('10 dk ertele'), findsOneWidget);
 
       // Tap giant button (Su İçtim) within 5 seconds -> triggers anti-cheat warning
       await tester.tap(find.text('Su İçtim'));
@@ -382,7 +384,7 @@ void main() {
       }
 
       expect(find.text('Su içme süresi tamamlandı ✅'), findsOneWidget);
-      final confirmBtn = find.text('Şimdi Suyumu İçtim (+250 ml)');
+      final confirmBtn = find.text('Şimdi Suyumu İçtim (+200 ml)');
       expect(confirmBtn, findsOneWidget);
       await tester.tap(confirmBtn);
       await tester.pump(const Duration(milliseconds: 200));
@@ -511,8 +513,8 @@ void main() {
       // Assert all key components are rendered simultaneously on screen
       expect(find.text('Merhaba 👋'), findsOneWidget);
       expect(find.text('Bugün nasılsın?'), findsOneWidget);
-      expect(find.text('Spor (+500ml)'), findsOneWidget);
-      expect(find.text('Sıcak Hava (+300ml)'), findsOneWidget);
+      expect(find.text('Spor bonusu +500'), findsOneWidget);
+      expect(find.text('Sıcak bonusu +300'), findsOneWidget);
       expect(find.byType(LiquidProgressIndicator), findsOneWidget);
       expect(find.byType(HydrationStatusCard), findsOneWidget);
       expect(find.byType(HydrationQuickAddButton), findsWidgets);

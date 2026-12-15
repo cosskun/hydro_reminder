@@ -127,6 +127,54 @@ func stringValue(from dict: [String: Any]?, prefs: UserDefaults?, key: String, d
     return defaultVal
 }
 
+// The app stores today's numbers with their date. After midnight they would
+// still show yesterday (and Siri would add onto it), so reset them first.
+func rollOverToToday() {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd"
+    let today = formatter.string(from: Date())
+
+    let prefs = UserDefaults(suiteName: appGroupId)
+    var dict = loadKeychainPayload() ?? [:]
+    let stored = stringValue(from: dict, prefs: prefs, key: "dataDate", defaultVal: "")
+    guard !stored.isEmpty, stored != today, let storedDate = formatter.date(from: stored),
+          let todayDate = formatter.date(from: today) else { return }
+
+    let daysPassed = min(max(Calendar.current.dateComponents([.day], from: storedDate, to: todayDate).day ?? 0, 0), 5)
+    let goal = intValue(from: dict, prefs: prefs, key: "baseGoal",
+                        defaultVal: intValue(from: dict, prefs: prefs, key: "dailyGoal", defaultVal: 2500))
+
+    let oldStatuses = stringValue(from: dict, prefs: prefs, key: "dayStatuses", defaultVal: "0,0,0,0,0")
+        .components(separatedBy: ",")
+    let statuses = (Array(oldStatuses.dropFirst(daysPassed)) + Array(repeating: "0", count: daysPassed)).suffix(5)
+
+    let dayNames = ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pa"] // Monday first
+    let labels = (0..<5).reversed().map { back -> String in
+        let day = Calendar.current.date(byAdding: .day, value: -back, to: Date()) ?? Date()
+        return dayNames[(Calendar.current.component(.weekday, from: day) + 5) % 7]
+    }
+
+    let fresh: [String: Any] = [
+        "dataDate": today,
+        "todayConsumed": 0,
+        "percentage": 0,
+        "dailyGoal": goal,
+        "dailyRemaining": goal,
+        "dayStatuses": statuses.joined(separator: ","),
+        "dayLabels": labels.joined(separator: ","),
+        // Blank values fall back to the "nothing yet" texts
+        "mascotEmoji": "",
+        "mascotTitle": "",
+        "mascotSubtitle": ""
+    ]
+    for (key, value) in fresh {
+        dict[key] = value
+        prefs?.set(value, forKey: key)
+    }
+    saveKeychainPayload(dict)
+}
+
 struct WaterTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> WaterWidgetEntry {
         WaterWidgetEntry(
@@ -166,6 +214,7 @@ struct WaterTimelineProvider: TimelineProvider {
     }
 
     private func loadCurrentData(for date: Date = Date()) -> WaterWidgetEntry {
+        rollOverToToday()
         let kcDict = loadKeychainPayload()
         let prefs = UserDefaults(suiteName: appGroupId)
 

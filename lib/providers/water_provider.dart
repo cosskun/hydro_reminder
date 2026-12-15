@@ -79,6 +79,9 @@ class WaterProvider with ChangeNotifier {
   List<String> _frozenDates = [];
   DateTime? _lastShieldRefillDate;
 
+  // Base goal that was in force on past days (dateKey -> ml)
+  Map<String, int> _goalHistory = {};
+
   // Daily Goal Celebration State (Confetti & Jingle)
   bool _shouldShowGoalCelebration = false;
 
@@ -258,7 +261,7 @@ class WaterProvider with ChangeNotifier {
               log.timestamp.day == checkDate.day)
           .fold(0, (sum, log) => sum + log.amountMl);
 
-      final isGoalAchieved = totalForDay >= _dailyGoal;
+      final isGoalAchieved = totalForDay >= baseGoalFor(checkDate);
       final isFrozen = _frozenDates.contains(dateKey);
 
       if (isGoalAchieved || isFrozen) {
@@ -268,6 +271,23 @@ class WaterProvider with ChangeNotifier {
       }
     }
     return streak;
+  }
+
+  static String _dateKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  // A new goal must not rewrite history: past days keep the goal they had
+  int baseGoalFor(DateTime day) => _goalHistory[_dateKey(day)] ?? _dailyGoal;
+
+  // Call before changing the base goal. Synchronous on purpose: callers read
+  // the new goal right after calling updateProfile / updateDailyGoal.
+  void _freezeGoalHistory() {
+    final today = _dateKey(DateTime.now());
+    for (final log in _logs) {
+      final key = _dateKey(log.timestamp);
+      if (key != today) _goalHistory.putIfAbsent(key, () => _dailyGoal);
+    }
+    unawaited(_storageService.saveGoalHistory(_goalHistory));
   }
 
   // Streak Shield & Freeze Getters
@@ -297,7 +317,7 @@ class WaterProvider with ChangeNotifier {
             log.timestamp.day == yesterday.day)
         .fold(0, (sum, log) => sum + log.amountMl);
 
-    if (yesterdayTotal >= _dailyGoal) return false;
+    if (yesterdayTotal >= baseGoalFor(yesterday)) return false;
 
     // Check if there was an active streak before yesterday
     final dayBefore = DateTime.now().subtract(const Duration(days: 2));
@@ -311,7 +331,8 @@ class WaterProvider with ChangeNotifier {
         .fold(0, (sum, log) => sum + log.amountMl);
 
     final wasDayBeforeAchieved =
-        dayBeforeTotal >= _dailyGoal || _frozenDates.contains(dayBeforeKey);
+        dayBeforeTotal >= baseGoalFor(dayBefore) ||
+            _frozenDates.contains(dayBeforeKey);
 
     return wasDayBeforeAchieved;
   }
@@ -331,6 +352,20 @@ class WaterProvider with ChangeNotifier {
     await _syncWidgets();
     notifyListeners();
     return true;
+  }
+
+  bool _shieldUsedNotice = false;
+  bool get shieldUsedNotice => _shieldUsedNotice;
+  void clearShieldNotice() => _shieldUsedNotice = false;
+
+  // Call after native logs are imported, or water drunk yesterday through
+  // Siri would still look missed
+  Future<void> applyStreakShieldIfNeeded() async {
+    if (!_hasCompletedOnboarding) return;
+    if (await useStreakShieldForYesterday()) {
+      _shieldUsedNotice = true;
+      notifyListeners();
+    }
   }
 
   // Toggle Smart Pacing Reminders
@@ -400,6 +435,13 @@ class WaterProvider with ChangeNotifier {
   Future<void> updateLanguage(String lang) async {
     _language = lang;
     await _storageService.saveLanguage(lang);
+    // Queued notifications carry their text, so write them again
+    if (_isNotificationsEnabled && _hasCompletedOnboarding) {
+      await AlarmService().rescheduleAllAlarms(_alarms);
+      await _syncEndOfDaySummary();
+      await _syncSmartPacing();
+      await _syncOngoingNotification();
+    }
     await _syncWidgets();
     notifyListeners();
   }
@@ -497,6 +539,7 @@ class WaterProvider with ChangeNotifier {
     _age = profile['age'] as int;
     _weight = profile['weight'] as double;
     _dailyGoal = profile['dailyGoal'] as int;
+    _goalHistory = await _storageService.getGoalHistory();
 
     _logs = await _storageService.getWaterLogs();
     _alarms = await _storageService.getAlarms();
@@ -588,6 +631,7 @@ class WaterProvider with ChangeNotifier {
       isSiriEnabled: _isSiriShortcutsEnabled,
       isBackTapEnabled: _isBackTapEnabled,
     );
+    await _syncWidgets();
   }
 
   // Synchronize notification state when OS permission is revoked or granted in system settings
@@ -615,6 +659,7 @@ class WaterProvider with ChangeNotifier {
       );
       await AlarmService().rescheduleAllAlarms(_alarms);
       await _syncEndOfDaySummary();
+      await _syncSmartPacing();
       await _syncOngoingNotification();
       notifyListeners();
     }
@@ -624,6 +669,7 @@ class WaterProvider with ChangeNotifier {
   Future<void> syncSystemPermissionsOnResume() async {
     try {
       await _syncWidgets();
+      await applyStreakShieldIfNeeded();
       if (_hasCompletedOnboarding) {
         final hasNotifPerm = await AlarmService().checkPermissionStatus();
         await syncNotificationPermissionFromOS(hasNotifPerm);
@@ -699,6 +745,18 @@ class WaterProvider with ChangeNotifier {
     return true;
   }
 
+  // Each log goes to Health once, however often a sync is requested
+  Future<bool> _writeToHealth(WaterLog log) async {
+    final synced = await _storageService.getHealthSyncedIds();
+    if (synced.contains(log.id)) return false;
+    final success = await HealthService().writeWaterLog(
+      amountMl: log.amountMl,
+      timestamp: log.timestamp,
+    );
+    if (success) await _storageService.addHealthSyncedId(log.id);
+    return success;
+  }
+
   // Sync today's water logs to Apple Health
   Future<int> syncTodayLogsToAppleHealth() async {
     if (!_isAppleHealthSyncEnabled) return 0;
@@ -710,11 +768,7 @@ class WaterProvider with ChangeNotifier {
       l.timestamp.day == now.day
     );
     for (final log in todayLogs) {
-      final success = await HealthService().writeWaterLog(
-        amountMl: log.amountMl,
-        timestamp: log.timestamp,
-      );
-      if (success) count++;
+      if (await _writeToHealth(log)) count++;
     }
     return count;
   }
@@ -829,6 +883,7 @@ class WaterProvider with ChangeNotifier {
     try {
       await _syncWidgets();
       await _syncEndOfDaySummary();
+      await _syncSmartPacing();
       await _syncOngoingNotification();
     } catch (_) {}
   }
@@ -850,6 +905,7 @@ class WaterProvider with ChangeNotifier {
     try {
       await _syncWidgets();
       await _syncEndOfDaySummary();
+      await _syncSmartPacing();
       await _syncOngoingNotification();
     } catch (_) {}
   }
@@ -927,8 +983,6 @@ class WaterProvider with ChangeNotifier {
               HapticFeedback.heavyImpact();
             } catch (_) {}
           }
-          // Store review prompt check on new achievement unlock
-          ReviewService().checkAndPromptIfEligible(streak: streak, isNewBadgeUnlocked: true);
         }
       }
     }
@@ -954,7 +1008,51 @@ class WaterProvider with ChangeNotifier {
     }
   }
 
+  // Pull in water logged by Siri / Shortcuts. Runs before every widget sync,
+  // which would otherwise overwrite the native total with the app's own.
+  Future<void> _importNativeLogs() async {
+    try {
+      final pending = await WidgetService().getPendingNativeLogs();
+      if (pending.isEmpty) return;
+
+      final known = _logs.map((l) => l.id).toSet();
+      final added = [
+        for (final entry in pending)
+          if (entry.amountMl > 0 && known.add(entry.id))
+            WaterLog(
+              id: entry.id,
+              timestamp: entry.timestamp,
+              amountMl: entry.amountMl,
+            ),
+      ];
+
+      if (added.isNotEmpty) {
+        _logs
+          ..addAll(added)
+          ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        await _storageService.saveWaterLogs(_logs);
+        notifyListeners();
+      }
+      await WidgetService()
+          .removePendingNativeLogs([for (final entry in pending) entry.id]);
+      if (added.isEmpty) return;
+
+      await _checkAndUnlockBadges();
+      await _syncEndOfDaySummary();
+      await _syncSmartPacing();
+      await _syncOngoingNotification();
+      if (_isAppleHealthSyncEnabled) {
+        for (final log in added) {
+          unawaited(_writeToHealth(log));
+        }
+      }
+    } catch (e) {
+      debugPrint('Error importing native water logs: $e');
+    }
+  }
+
   Future<void> _performSyncWidgets() async {
+    await _importNativeLogs();
     try {
       final percentInt = (todayPercentage * 100).toInt();
       final now = DateTime.now();
@@ -972,7 +1070,7 @@ class WaterProvider with ChangeNotifier {
                 l.timestamp.month == d.month &&
                 l.timestamp.day == d.day)
             .fold(0, (sum, l) => sum + l.amountMl);
-        if (dayTotal >= goal) {
+        if (dayTotal >= (i == 0 ? goal : baseGoalFor(d))) {
           statuses.add('2'); // Goal completed (checkmark)
         } else if (dayTotal > 0) {
           statuses.add('1'); // Partial progress (checkmark/active)
@@ -1024,6 +1122,9 @@ class WaterProvider with ChangeNotifier {
         widgetTheme: effectiveThemePreset,
         mascotType: _mascotType,
         imageAsset: widgetImageAsset,
+        isSiriShortcutsEnabled: _isSiriShortcutsEnabled,
+        isBackTapEnabled: _isBackTapEnabled,
+        baseGoal: _dailyGoal,
       );
     } catch (_) {}
   }
@@ -1063,6 +1164,7 @@ class WaterProvider with ChangeNotifier {
     required double weight,
   }) async {
     final wasOnboardingCompleted = _hasCompletedOnboarding;
+    _freezeGoalHistory();
     _gender = gender;
     _age = age;
     _weight = weight;
@@ -1106,10 +1208,12 @@ class WaterProvider with ChangeNotifier {
           );
           await AlarmService().rescheduleAllAlarms(_alarms);
           await _syncEndOfDaySummary();
+          await _syncSmartPacing();
           notifyListeners();
         }
       } else {
         await _syncEndOfDaySummary();
+        await _syncSmartPacing();
       }
       await _syncWidgets();
     } catch (_) {}
@@ -1117,11 +1221,13 @@ class WaterProvider with ChangeNotifier {
 
   // Update user-customized daily water target directly
   Future<void> updateDailyGoal(int newGoalMl) async {
+    _freezeGoalHistory();
     _dailyGoal = newGoalMl.clamp(500, 10000);
     notifyListeners();
     await _storageService.saveDailyGoal(_dailyGoal);
     try {
       await _syncEndOfDaySummary();
+      await _syncSmartPacing();
       await _syncWidgets();
       await _syncOngoingNotification();
     } catch (_) {}
@@ -1139,6 +1245,7 @@ class WaterProvider with ChangeNotifier {
 
   // Add water intake log with optional beverage type
   Future<void> addWater(int rawAmountMl, {String beverageId = 'water'}) async {
+    if (rawAmountMl <= 0) return;
     final prevPercentage = todayPercentage;
 
     final beverage = BeverageType.fromId(beverageId);
@@ -1186,10 +1293,7 @@ class WaterProvider with ChangeNotifier {
       await _syncWidgets();
       await _syncOngoingNotification();
       if (_isAppleHealthSyncEnabled) {
-        unawaited(HealthService().writeWaterLog(
-          amountMl: effectiveMl,
-          timestamp: newLog.timestamp,
-        ));
+        unawaited(_writeToHealth(newLog));
       }
     } catch (e) {
       debugPrint('Error syncing water log: $e');
@@ -1210,32 +1314,29 @@ class WaterProvider with ChangeNotifier {
   }
 
   // Sync End of Day notification with latest values
+  // Always called, also when disabled: that is what cancels the pending one
   Future<void> _syncEndOfDaySummary() async {
-    if (_isNotificationsEnabled && _isEndOfDayEnabled) {
-      try {
-        await AlarmService().scheduleEndOfDayNotification(
-          isEnabled: _isEndOfDayEnabled,
-          hour: _endOfDayHour,
-          minute: _endOfDayMinute,
-          remainingMl: dailyRemainingMl,
-          consumedMl: todayConsumed,
-          dailyGoalMl: dailyGoal,
-        );
-      } catch (_) {}
-    }
+    try {
+      await AlarmService().scheduleEndOfDayNotification(
+        isEnabled: _isNotificationsEnabled && _isEndOfDayEnabled,
+        hour: _endOfDayHour,
+        minute: _endOfDayMinute,
+        remainingMl: dailyRemainingMl,
+        consumedMl: todayConsumed,
+        dailyGoalMl: dailyGoal,
+      );
+    } catch (_) {}
   }
 
   // Sync Smart Adaptive Pacing Reminders with live progress
   Future<void> _syncSmartPacing() async {
-    if (_isNotificationsEnabled && _isSmartPacingEnabled) {
-      try {
-        await AlarmService().scheduleSmartPacingNotifications(
-          isEnabled: _isSmartPacingEnabled,
-          consumedMl: todayConsumed,
-          dailyGoalMl: dailyGoal,
-        );
-      } catch (_) {}
-    }
+    try {
+      await AlarmService().scheduleSmartPacingNotifications(
+        isEnabled: _isNotificationsEnabled && _isSmartPacingEnabled,
+        consumedMl: todayConsumed,
+        dailyGoalMl: dailyGoal,
+      );
+    } catch (_) {}
   }
 
   // Send Sleep Hygiene Tip Notification directly with live calculated values
@@ -1299,6 +1400,7 @@ class WaterProvider with ChangeNotifier {
       } else {
         await AlarmService().rescheduleAllAlarms(_alarms);
         await _syncEndOfDaySummary();
+        await _syncSmartPacing();
         await _syncOngoingNotification();
       }
     } catch (_) {}
@@ -1360,7 +1462,7 @@ class WaterProvider with ChangeNotifier {
 
   // Add a new custom quick preset amount
   Future<void> addQuickPreset(int amount) async {
-    if (!_quickPresets.contains(amount)) {
+    if (isValidPreset(amount) && !_quickPresets.contains(amount)) {
       _quickPresets.add(amount);
       _quickPresets.sort();
       notifyListeners();
@@ -1383,12 +1485,21 @@ class WaterProvider with ChangeNotifier {
     }
   }
 
-  // Update 3 main presets
+  static const int maxPresetMl = 5000;
+  static bool isValidPreset(int amount) => amount > 0 && amount <= maxPresetMl;
+
+  // Update the 3 main presets; buttons beyond the third are kept
   Future<void> updatePresets(int p1, int p2, int p3) async {
-    _quickPresets = [p1, p2, p3];
+    if (![p1, p2, p3].every(isValidPreset)) return;
+    _quickPresets = [
+      p1,
+      p2,
+      p3,
+      ..._quickPresets.skip(3).where((a) => a != p1 && a != p2 && a != p3),
+    ];
     notifyListeners();
     try {
-      await _storageService.savePresets(p1, p2, p3);
+      await _storageService.saveQuickPresets(_quickPresets);
       await _syncWidgets();
       await _syncOngoingNotification();
     } catch (_) {}
@@ -1514,6 +1625,7 @@ class WaterProvider with ChangeNotifier {
     if (dismissedId != null) {
       AlarmService().markAlarmHandledForToday(dismissedId);
       unawaited(AlarmService().cancelAlarmFollowUps(dismissedId));
+      unawaited(AlarmService().cancelSnooze(dismissedId));
     }
 
     SoundService().stopSound();
@@ -1522,19 +1634,48 @@ class WaterProvider with ChangeNotifier {
     addWater(amountMl);
   }
 
+  // Close the alarm screen without logging water; it will ring again later
+  void snoozeActiveAlarm() {
+    if (!_isAlarmActive) return;
+    _isAlarmActive = false;
+    _activeAlarm = null;
+    _alarmTriggeredAt = null;
+    SoundService().stopSound();
+    _stopVibrationLoop();
+    notifyListeners();
+  }
+
   void _startAlarmLoop(AlarmSetting alarm) {
     _vibrationTimer?.cancel();
-    _pulseAlarmCycle(alarm);
+    _pulseAlarmCycle();
     _vibrationTimer = Timer.periodic(const Duration(milliseconds: 1600), (timer) {
       if (_isAlarmActive) {
-        _pulseAlarmCycle(alarm);
+        _pulseAlarmCycle();
       } else {
         timer.cancel();
       }
     });
+    _startAlarmSound(alarm);
   }
 
-  Future<void> _pulseAlarmCycle(AlarmSetting alarm) async {
+  // Started once and looped; restarting it on every vibration pulse would only
+  // ever play the first second of the clip.
+  void _startAlarmSound(AlarmSetting alarm) {
+    if (!_isSoundEnabled) return;
+    // Wait out the first vibration so iOS does not swallow it
+    Future.delayed(Duration(milliseconds: _isVibrationEnabled ? 320 : 0), () async {
+      if (!_isAlarmActive || !_isSoundEnabled) return;
+      await SoundService().playAlarmSound(
+        soundPath: alarm.soundPath,
+        isCustomSound: alarm.isCustomSound,
+        loop: true,
+      );
+      // Dismissed while the player was still starting
+      if (!_isAlarmActive) await SoundService().stopSound();
+    });
+  }
+
+  Future<void> _pulseAlarmCycle() async {
     if (!_isAlarmActive) return;
 
     if (_isVibrationEnabled) {
@@ -1548,24 +1689,13 @@ class WaterProvider with ChangeNotifier {
         }
       });
     }
-
-    if (_isSoundEnabled && _isAlarmActive) {
-      // 2. Play alarm chime after 320ms vibration window (respects Silent Switch on iOS)
-      Future.delayed(Duration(milliseconds: _isVibrationEnabled ? 320 : 0), () {
-        if (_isAlarmActive && _isSoundEnabled) {
-          SoundService().playAlarmSound(
-            soundPath: alarm.soundPath,
-            isCustomSound: alarm.isCustomSound,
-            loop: false,
-          );
-        }
-      });
-    }
   }
 
   void _stopVibrationLoop() {
+    final wasRinging = _vibrationTimer != null;
     _vibrationTimer?.cancel();
     _vibrationTimer = null;
+    if (wasRinging) unawaited(SoundService().endAlarmScreen());
   }
 
   // Reset all application data
@@ -1588,11 +1718,38 @@ class WaterProvider with ChangeNotifier {
     _isSoundEffectsEnabled = true;
     _isWorkoutBoostActive = false;
     _isHotWeatherBoostActive = false;
+    _isAlarmActive = false;
+    _activeAlarm = null;
     _alarmTriggeredAt = null;
+    _stopVibrationLoop();
     _unlockedBadges.clear();
     _newlyUnlockedBadge = null;
+    _boostDate = '';
+    _goalHistory = {};
+    _isSiriShortcutsEnabled = true;
+    _isBackTapEnabled = true;
+    _isAppleHealthSyncEnabled = false;
+    _isAppleHealthAutoGoalEnabled = false;
+    _todayHealthSteps = 0;
+    _pendingHealthPermissionFromSettings = false;
+    _pendingNotificationPermissionFromSettings = false;
+    _isOngoingNotificationEnabled = false;
+    _streakShields = 1;
+    _frozenDates = [];
+    _lastShieldRefillDate = null;
+    _shouldShowGoalCelebration = false;
+    _isSmartPacingEnabled = true;
+    _mascotType = 'cat';
+    _widgetTheme = 'ocean';
+    _language = 'tr';
+    _useMascotTheme = true;
+    _customThemePreset = 'ocean';
 
     await AlarmService().cancelAllNotifications();
+    // Drop queued Siri logs too, or the sync below would bring them back
+    final pending = await WidgetService().getPendingNativeLogs();
+    await WidgetService()
+        .removePendingNativeLogs([for (final entry in pending) entry.id]);
     await _storageService.clearAll();
     await _syncWidgets();
     notifyListeners();

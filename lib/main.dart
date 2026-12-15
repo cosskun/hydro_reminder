@@ -28,7 +28,7 @@ void main() async {
         padding: const EdgeInsets.all(16),
         alignment: Alignment.center,
         child: const Text(
-          'Bir arayÃ¼z yÃ¼kleme sorunu oluÅŸtu.',
+          'Bir arayüz yükleme sorunu oluştu.',
           style: TextStyle(color: Colors.blueGrey, fontSize: 13),
           textAlign: TextAlign.center,
         ),
@@ -104,6 +104,7 @@ void main() async {
   );
 
   await waterProvider.syncWidgetsNow();
+  await waterProvider.applyStreakShieldIfNeeded();
 
   runApp(
     ChangeNotifierProvider.value(

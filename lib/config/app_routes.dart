@@ -138,8 +138,8 @@ class MainNavigationLayoutState extends State<MainNavigationLayout> with Widgets
                 children: [
                   Text(
                     isEn
-                        ? 'HydroSoft is an intelligent hydration assistant that calculates personalized daily water goals based on your BMI, age, and gender, keeping you hydrated with timely notifications.'
-                        : 'HydroSoft, vücut kitle indeksiniz, yaşınız ve cinsiyetinize özel su içme hedefleri belirleyen ve sizi düzenli aralıklarla uyararak hidrasyon dengenizi korumanızı sağlayan akıllı bir hatırlatıcıdır.',
+                        ? 'HydroSoft is an intelligent hydration assistant that calculates personalized daily water goals based on your weight, age, and gender, keeping you hydrated with timely notifications.'
+                        : 'HydroSoft, kilonuz, yaşınız ve cinsiyetinize özel su içme hedefleri belirleyen ve sizi düzenli aralıklarla uyararak hidrasyon dengenizi korumanızı sağlayan akıllı bir hatırlatıcıdır.',
                   ),
                 ],
               );

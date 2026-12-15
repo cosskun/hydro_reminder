@@ -377,7 +377,7 @@ void main() {
 
       // Never prompts again regardless of streak or new badges
       expect(await service.shouldPromptReview(), isFalse);
-      expect(await service.checkAndPromptIfEligible(streak: 30, isNewBadgeUnlocked: true), isFalse);
+      expect(await service.checkAndPromptIfEligible(streak: 30), isFalse);
     });
   });
 

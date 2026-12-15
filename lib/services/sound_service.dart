@@ -154,11 +154,8 @@ class SoundService {
   ];
 
   // Trigger native hardware vibration + Taptic Engine burst (works in Silent Mode on both iOS & Android)
+  // Must not touch the players: it pulses while the alarm sound is looping.
   Future<void> triggerAlarmVibration() async {
-    try {
-      await _alarmPlayer.stop();
-    } catch (_) {}
-
     try {
       HapticFeedback.vibrate();
       HapticFeedback.heavyImpact();
@@ -167,6 +164,14 @@ class SoundService {
               defaultTargetPlatform == TargetPlatform.android)) {
         await _hapticsChannel.invokeMethod('vibrateAlarm');
       }
+    } catch (_) {}
+  }
+
+  // Android: stop showing the app over the lock screen once the alarm is gone
+  Future<void> endAlarmScreen() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _hapticsChannel.invokeMethod('endAlarmScreen');
     } catch (_) {}
   }
 

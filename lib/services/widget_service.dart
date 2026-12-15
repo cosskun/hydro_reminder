@@ -160,7 +160,8 @@ class WidgetService {
         final amountStr = uri.queryParameters['amount'];
         if (amountStr != null) {
           final amount = int.tryParse(amountStr);
-          if (amount != null && amount > 0) {
+          // Any web page can open this link, so bound the amount
+          if (amount != null && amount > 0 && amount <= 5000) {
             _onWaterLogged?.call(amount);
           }
         }
@@ -190,6 +191,41 @@ class WidgetService {
     }
   }
 
+  bool get _isIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  // Water logged by iOS App Intents while the app was not involved
+  Future<List<({String id, int amountMl, DateTime timestamp})>>
+      getPendingNativeLogs() async {
+    if (!_isIos) return const [];
+    try {
+      final raw = await _platformChannel
+          .invokeListMethod<Map<dynamic, dynamic>>('getPendingWaterLogs');
+      return [
+        for (final entry in raw ?? const <Map<dynamic, dynamic>>[])
+          (
+            id: entry['id'] as String,
+            amountMl: (entry['amountMl'] as num).toInt(),
+            timestamp: DateTime.fromMillisecondsSinceEpoch(
+              (entry['timestamp'] as num).toInt(),
+            ),
+          ),
+      ];
+    } catch (e) {
+      debugPrint('getPendingNativeLogs error: $e');
+      return const [];
+    }
+  }
+
+  // Call only after the logs are saved
+  Future<void> removePendingNativeLogs(List<String> ids) async {
+    if (!_isIos || ids.isEmpty) return;
+    try {
+      await _platformChannel.invokeMethod('removePendingWaterLogs', {'ids': ids});
+    } catch (e) {
+      debugPrint('removePendingNativeLogs error: $e');
+    }
+  }
+
   // Sync latest hydration data across all widgets (including streak & 5-day tracker)
   Future<void> updateWidgets({
     required int todayConsumed,
@@ -213,6 +249,9 @@ class WidgetService {
     String? imageAsset,
     Map<String, String>? routineTitles,
     Map<String, String>? routineSubtitles,
+    bool isSiriShortcutsEnabled = true,
+    bool isBackTapEnabled = true,
+    int? baseGoal,
   }) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
 
@@ -239,6 +278,10 @@ class WidgetService {
         }
       }
 
+      // Lets the native widgets notice that midnight has passed
+      final dataDate = DateTime.now().toIso8601String().substring(0, 10);
+      await HomeWidget.saveWidgetData<String>('dataDate', dataDate);
+      await HomeWidget.saveWidgetData<int>('baseGoal', baseGoal ?? dailyGoal);
       await HomeWidget.saveWidgetData<int>('todayConsumed', todayConsumed);
       await HomeWidget.saveWidgetData<int>('dailyGoal', dailyGoal);
       await HomeWidget.saveWidgetData<int>('dailyRemaining', dailyRemaining);
@@ -281,6 +324,11 @@ class WidgetService {
             'widgetTheme': widgetTheme,
             'mascotType': mascotType,
             'mascotBase64': mascotBase64 ?? '',
+            'dataDate': dataDate,
+            'baseGoal': baseGoal ?? dailyGoal,
+            // Read by AppIntents.swift
+            'ios_siri_shortcuts_enabled': isSiriShortcutsEnabled,
+            'ios_back_tap_enabled': isBackTapEnabled,
           });
         } catch (e) {
           debugPrint('syncIosWidgetData error: $e');

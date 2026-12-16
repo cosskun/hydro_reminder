@@ -80,7 +80,12 @@ object WidgetMascot {
             var sample = 1
             while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 512) sample *= 2
             val options = BitmapFactory.Options().apply { inSampleSize = sample }
-            context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+            val decoded = context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+                ?: return null
+            // Same 320 px the app used to push; RemoteViews has a tight memory budget
+            val scale = 320f / maxOf(decoded.width, decoded.height)
+            if (scale >= 1f) decoded else Bitmap.createScaledBitmap(
+                decoded, (decoded.width * scale).toInt(), (decoded.height * scale).toInt(), true)
         } catch (_: Exception) {
             null
         }

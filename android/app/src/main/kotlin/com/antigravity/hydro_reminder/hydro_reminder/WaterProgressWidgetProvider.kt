@@ -122,7 +122,7 @@ class WaterProgressWidgetProvider : HomeWidgetProvider() {
 
             if (routineBitmap != null || !base64Str.isNullOrBlank()) {
                 try {
-                    val original = routineBitmap ?: android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
+                    val original = routineBitmap ?: android.util.Base64.decode(base64Str.orEmpty(), android.util.Base64.DEFAULT)
                         .let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
                     if (original != null) {
                         val roundedBitmap = WidgetThemeHelper.createRoundedCardBitmap(

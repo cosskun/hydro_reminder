@@ -175,6 +175,9 @@ struct QuickLogMenuIntent: AppIntent {
         kcDict["todayConsumed"] = consumed
         kcDict["dailyRemaining"] = remaining
         kcDict["percentage"] = percent
+        let sipAt = String(Int(Date().timeIntervalSince1970 * 1000))
+        kcDict["lastLogAt"] = sipAt
+        prefs?.set(sipAt, forKey: "lastLogAt")
         kcDict["mascotEmoji"] = statusEmoji
         kcDict["mascotSubtitle"] = statusSub
         saveKeychainPayload(kcDict)
@@ -244,6 +247,9 @@ struct LogWaterIntent: AppIntent {
         kcDict["todayConsumed"] = consumed
         kcDict["dailyRemaining"] = remaining
         kcDict["percentage"] = percent
+        let sipAt = String(Int(Date().timeIntervalSince1970 * 1000))
+        kcDict["lastLogAt"] = sipAt
+        prefs?.set(sipAt, forKey: "lastLogAt")
         kcDict["mascotEmoji"] = statusEmoji
         kcDict["mascotSubtitle"] = statusSub
         saveKeychainPayload(kcDict)

@@ -78,10 +78,11 @@ class WaterMiniWidgetProvider : HomeWidgetProvider() {
             val mascotEmoji = if (syncedEmoji.isNotBlank()) syncedEmoji else defaultEmoji
             val syncedTitle = widgetData.getString("mascotTitle", "")?.takeIf { it.isNotBlank() }
             val syncedSub = widgetData.getString("mascotSubtitle", defaultSub)?.takeIf { it.isNotBlank() } ?: defaultSub
-            val displayTitle = syncedTitle ?: syncedSub
+            val mascotType = widgetData.getString("mascotType", "cat") ?: "cat"
+            val routineKey = WidgetMascot.routineKey(widgetData)
+            val displayTitle = WidgetMascot.text(widgetData, routineKey)?.first ?: syncedTitle ?: syncedSub
 
             val widgetTheme = widgetData.getString("widgetTheme", "ocean") ?: "ocean"
-            val mascotType = widgetData.getString("mascotType", "cat") ?: "cat"
 
             // Mascot-aware & Theme-aware background gradient
             val bgRes = WidgetThemeHelper.resolveBackground(widgetTheme, mascotType, percent)
@@ -95,10 +96,12 @@ class WaterMiniWidgetProvider : HomeWidgetProvider() {
             val base64Str = widgetData.getString("mascotBase64", null)
             var bitmapLoaded = false
 
-            if (!base64Str.isNullOrBlank()) {
+            val routineBitmap = WidgetMascot.bitmap(context, mascotType, routineKey)
+
+            if (routineBitmap != null || !base64Str.isNullOrBlank()) {
                 try {
-                    val imageBytes = android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
-                    val original = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+                    val original = routineBitmap ?: android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
+                        .let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
                     if (original != null) {
                         val roundedHeroBitmap = WidgetThemeHelper.createRoundedCardBitmap(
                             original,

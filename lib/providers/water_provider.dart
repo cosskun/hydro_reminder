@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/water_log.dart';
@@ -1102,7 +1103,24 @@ class WaterProvider with ChangeNotifier {
       final p2Emoji = WaterProvider.getPresetMeta(preset2)['emoji'] ?? '🥤';
       final p3Emoji = WaterProvider.getPresetMeta(preset3)['emoji'] ?? '🫙';
 
+      final routineTexts = <String, List<String>>{};
+      for (final state in MascotState.values) {
+        final dialogue = MascotResolver.getRoutineDialogue(
+          mascotId: _mascotType,
+          state: state,
+          isEn: _language == 'en',
+          streakDays: displayStreak,
+          isGoalCompleted: todayPercentage >= 1.0,
+        );
+        routineTexts[state.assetSuffix] = [
+          dialogue['title'] ?? '',
+          dialogue['message'] ?? '',
+        ];
+      }
+
       await WidgetService().updateWidgets(
+        routineTexts: jsonEncode(routineTexts),
+        lastLogAt: latestLogTime,
         todayConsumed: todayConsumed,
         dailyGoal: dailyGoal,
         dailyRemaining: dailyRemainingMl,

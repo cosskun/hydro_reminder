@@ -110,16 +110,20 @@ class WaterProgressWidgetProvider : HomeWidgetProvider() {
 
             views.setTextViewText(R.id.tv_streak_title, "🔥 $streak gün")
             views.setTextViewText(R.id.tv_progress_percent, "💧 %$percent")
-            views.setTextViewText(R.id.tv_progress_message, mascotSub)
+            val routineKey = WidgetMascot.routineKey(widgetData)
+            val routineMessage = WidgetMascot.text(widgetData, routineKey)?.second
+            views.setTextViewText(R.id.tv_progress_message, routineMessage ?: mascotSub)
             views.setProgressBar(R.id.pb_water_progress, 100, percent.coerceIn(0, 100), false)
 
             val base64Str = widgetData.getString("mascotBase64", null)
             var bitmapLoaded = false
 
-            if (!base64Str.isNullOrBlank()) {
+            val routineBitmap = WidgetMascot.bitmap(context, mascotType, routineKey)
+
+            if (routineBitmap != null || !base64Str.isNullOrBlank()) {
                 try {
-                    val imageBytes = android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
-                    val original = android.graphics.BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+                    val original = routineBitmap ?: android.util.Base64.decode(base64Str, android.util.Base64.DEFAULT)
+                        .let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
                     if (original != null) {
                         val roundedBitmap = WidgetThemeHelper.createRoundedCardBitmap(
                             original,

@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import ImageIO
 import Security
 
 // App Group & Shared Keychain identifiers for sharing data with iOS widgets
@@ -207,10 +208,37 @@ struct WaterTimelineProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaterWidgetEntry>) -> Void) {
-        let entry = loadCurrentData(for: Date())
-        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
+        let now = Date()
+        let calendar = Calendar.current
+        var moments: [Date] = []
+        // Times at which widgetRoutineKey can give a different answer
+        let changes = [(0, 1), (6, 0), (9, 31), (11, 31), (14, 0), (16, 31), (17, 0), (19, 31), (21, 30)]
+        for dayOffset in 0...1 {
+            guard let day = calendar.date(byAdding: .day, value: dayOffset, to: now) else { continue }
+            for (hour, minute) in changes {
+                if let moment = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) {
+                    moments.append(moment)
+                }
+            }
+        }
+        if let last = lastLogDate() {
+            moments.append(last.addingTimeInterval(45 * 60))
+            moments.append(last.addingTimeInterval(210 * 60))
+        }
+        let horizon = now.addingTimeInterval(24 * 3600)
+        let upcoming = moments.filter { $0 > now && $0 < horizon }.sorted()
+
+        let entries = ([now] + upcoming).map { loadCurrentData(for: $0) }
+        let nextUpdate = calendar.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
+        let timeline = Timeline(entries: entries, policy: .after(nextUpdate))
         completion(timeline)
+    }
+
+    private func lastLogDate() -> Date? {
+        let raw = stringValue(from: loadKeychainPayload(), prefs: UserDefaults(suiteName: appGroupId),
+                              key: "lastLogAt", defaultVal: "")
+        guard let millis = Double(raw) else { return nil }
+        return Date(timeIntervalSince1970: millis / 1000)
     }
 
     private func loadCurrentData(for date: Date = Date()) -> WaterWidgetEntry {
@@ -218,16 +246,18 @@ struct WaterTimelineProvider: TimelineProvider {
         let kcDict = loadKeychainPayload()
         let prefs = UserDefaults(suiteName: appGroupId)
 
-        let consumed = intValue(from: kcDict, prefs: prefs, key: "todayConsumed", defaultVal: 0)
+        // An entry after midnight starts from zero
+        let sameDay = Calendar.current.isDate(date, inSameDayAs: Date())
+        let consumed = sameDay ? intValue(from: kcDict, prefs: prefs, key: "todayConsumed", defaultVal: 0) : 0
         let goal = intValue(from: kcDict, prefs: prefs, key: "dailyGoal", defaultVal: 2500)
-        let remaining = intValue(from: kcDict, prefs: prefs, key: "dailyRemaining", defaultVal: max(goal - consumed, 0))
+        let remaining = sameDay ? intValue(from: kcDict, prefs: prefs, key: "dailyRemaining", defaultVal: max(goal - consumed, 0)) : goal
         let computedPercent = goal > 0 ? min(Int((Double(consumed) * 100.0) / Double(goal)), 200) : 0
-        let percent = intValue(
+        let percent = sameDay ? intValue(
             from: kcDict,
             prefs: prefs,
             key: "percentage",
             defaultVal: computedPercent
-        )
+        ) : 0
         let p1 = intValue(from: kcDict, prefs: prefs, key: "preset1", defaultVal: 200)
         let p2 = intValue(from: kcDict, prefs: prefs, key: "preset2", defaultVal: 330)
         let p3 = intValue(from: kcDict, prefs: prefs, key: "preset3", defaultVal: 500)
@@ -292,6 +322,17 @@ struct WaterTimelineProvider: TimelineProvider {
         let widgetTheme = stringValue(from: kcDict, prefs: prefs, key: "widgetTheme", defaultVal: "ocean")
         let mascotType = stringValue(from: kcDict, prefs: prefs, key: "mascotType", defaultVal: "cat")
 
+        let routineKey = widgetRoutineKey(percent: percent, streak: streak, lastLog: lastLogDate(), date: date)
+        var title = finalTitle
+        var subtitle = finalSub
+        let rawTexts = stringValue(from: kcDict, prefs: prefs, key: "routineTexts", defaultVal: "")
+        if let data = rawTexts.data(using: .utf8),
+           let texts = try? JSONSerialization.jsonObject(with: data) as? [String: [String]],
+           let text = texts[routineKey], text.count == 2 {
+            title = text[0]
+            subtitle = text[1]
+        }
+
         return WaterWidgetEntry(
             date: date,
             todayConsumed: consumed,
@@ -305,14 +346,14 @@ struct WaterTimelineProvider: TimelineProvider {
             dayLabels: finalLabels,
             dayStatuses: finalStatuses,
             mascotEmoji: finalEmoji,
-            mascotTitle: finalTitle,
-            mascotSubtitle: finalSub,
+            mascotTitle: title,
+            mascotSubtitle: subtitle,
             preset1Emoji: p1Emoji,
             preset2Emoji: p2Emoji,
             preset3Emoji: p3Emoji,
             widgetTheme: widgetTheme,
             mascotType: mascotType,
-            routineKey: ""
+            routineKey: routineKey
         )
     }
 }
@@ -482,14 +523,75 @@ private final class MascotImageCache {
     static var cachedBase64Hash: Int?
 }
 
-func getSharedMascotImage(routine: String? = nil) -> UIImage? {
+// Picks the mascot picture for the time of day, so the widget keeps changing
+// while the app is closed. Keep the rules in step with WidgetMascot.kt and
+// MascotResolver in Dart.
+func widgetRoutineKey(percent: Int, streak: Int, lastLog: Date?, date: Date) -> String {
+    let calendar = Calendar.current
+    let minutes = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+    var sinceLast: Int? = nil
+    if let last = lastLog, calendar.isDate(last, inSameDayAs: date) {
+        sinceLast = Int(date.timeIntervalSince(last) / 60)
+    }
+
+    if minutes >= 21 * 60 + 30 || minutes < 6 * 60 { return "bedtime" }
+
+    let slump = minutes >= 14 * 60 && minutes <= 16 * 60 + 30
+    let daytime = minutes >= 9 * 60 && minutes < 22 * 60
+    let longDry = daytime && (sinceLast ?? 0) >= 210
+
+    if percent >= 100 {
+        if let since = sinceLast, since < 45 { return "goal_reached" }
+        if longDry { return "thirsty" }
+        if slump { return "afternoon_slump" }
+        if minutes >= 17 * 60 && minutes < 19 * 60 + 30 { return "workout" }
+        if minutes >= 19 * 60 + 30 { return "evening" }
+        return streak >= 3 ? "streak_fire" : "goal_reached"
+    }
+
+    // Nothing drunk by the afternoon: nag
+    if percent <= 0 && minutes >= 14 * 60 { return "thirsty" }
+    if longDry && percent < 70 { return "thirsty" }
+    if slump && percent < 50 { return "afternoon_slump" }
+    if streak >= 3 && percent >= 75 { return "streak_fire" }
+
+    if minutes <= 9 * 60 + 30 { return "morning" }
+    if minutes <= 11 * 60 + 30 { return percent < 25 ? "morning" : "work_focus" }
+    if minutes < 14 * 60 { return "lunch" }
+    if minutes <= 16 * 60 + 30 { return "afternoon_slump" }
+    if minutes <= 19 * 60 + 30 { return "workout" }
+    return "evening"
+}
+
+private let routineImageCache = NSCache<NSString, UIImage>()
+
+// The pictures ship inside the host app's Flutter assets (Runner.app holds this
+// extension under PlugIns/). Decoded as thumbnails to stay within widget memory.
+private func bundledMascotImage(mascot: String, routine: String) -> UIImage? {
+    let name = "\(mascot)_\(routine)"
+    if let cached = routineImageCache.object(forKey: name as NSString) { return cached }
+    let url = Bundle.main.bundleURL
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/mascots/\(name).png")
+    let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceThumbnailMaxPixelSize: 400
+    ]
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    else { return nil }
+    let image = UIImage(cgImage: thumbnail)
+    routineImageCache.setObject(image, forKey: name as NSString)
+    return image
+}
+
+func getSharedMascotImage(mascot: String = "", routine: String = "") -> UIImage? {
+    if !mascot.isEmpty, !routine.isEmpty,
+       let image = bundledMascotImage(mascot: mascot, routine: routine) {
+        return image
+    }
     if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupId) {
-        if let routine = routine, !routine.isEmpty {
-            let routineFileURL = containerURL.appendingPathComponent("widget_mascot_\(routine).png")
-            if let data = try? Data(contentsOf: routineFileURL), let img = UIImage(data: data) {
-                return img
-            }
-        }
         let fileURL = containerURL.appendingPathComponent("widget_mascot.png")
         if let data = try? Data(contentsOf: fileURL), let img = UIImage(data: data) {
             return img
@@ -527,7 +629,7 @@ struct MascotWidgetView: View {
     let size: CGFloat
 
     var body: some View {
-        if let uiImage = getSharedMascotImage(routine: entry.routineKey) {
+        if let uiImage = getSharedMascotImage(mascot: entry.mascotType, routine: entry.routineKey) {
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFit()
@@ -548,7 +650,7 @@ struct MascotSquareCardView: View {
 
     var body: some View {
         ZStack {
-            if let uiImage = getSharedMascotImage(routine: entry.routineKey) {
+            if let uiImage = getSharedMascotImage(mascot: entry.mascotType, routine: entry.routineKey) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
@@ -581,7 +683,7 @@ struct MascotHeroView: View {
     var width: CGFloat? = nil
 
     var body: some View {
-        if let uiImage = getSharedMascotImage(routine: entry.routineKey) {
+        if let uiImage = getSharedMascotImage(mascot: entry.mascotType, routine: entry.routineKey) {
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFit()
@@ -619,7 +721,7 @@ struct WaterProgressWidgetEntryView: View {
             GeometryReader { geo in
                 ZStack {
                     // 1. Full-Bleed Mascot Illustration Covering the Entire Square Widget
-                    if let uiImage = getSharedMascotImage(routine: entry.routineKey) {
+                    if let uiImage = getSharedMascotImage(mascot: entry.mascotType, routine: entry.routineKey) {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()
@@ -899,7 +1001,7 @@ struct WaterMiniWidgetEntryView: View {
             GeometryReader { geo in
                 ZStack {
                     // Full-Bleed Mascot Illustration
-                    if let uiImage = getSharedMascotImage(routine: entry.routineKey) {
+                    if let uiImage = getSharedMascotImage(mascot: entry.mascotType, routine: entry.routineKey) {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFill()

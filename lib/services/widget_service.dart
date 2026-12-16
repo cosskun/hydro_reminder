@@ -247,8 +247,8 @@ class WidgetService {
     String widgetTheme = 'ocean',
     String mascotType = 'cat',
     String? imageAsset,
-    Map<String, String>? routineTitles,
-    Map<String, String>? routineSubtitles,
+    String routineTexts = '',
+    DateTime? lastLogAt,
     bool isSiriShortcutsEnabled = true,
     bool isBackTapEnabled = true,
     int? baseGoal,
@@ -300,6 +300,10 @@ class WidgetService {
       await HomeWidget.saveWidgetData<String>('preset3Emoji', preset3Emoji);
       await HomeWidget.saveWidgetData<String>('widgetTheme', widgetTheme);
       await HomeWidget.saveWidgetData<String>('mascotType', mascotType);
+      // Used by the native widgets to pick the picture for the time of day
+      final lastLogMillis = lastLogAt?.millisecondsSinceEpoch.toString() ?? '';
+      await HomeWidget.saveWidgetData<String>('routineTexts', routineTexts);
+      await HomeWidget.saveWidgetData<String>('lastLogAt', lastLogMillis);
       await HomeWidget.saveWidgetData<String>('mascotBase64', mascotBase64 ?? '');
 
       if (Platform.isIOS) {
@@ -323,6 +327,8 @@ class WidgetService {
             'preset3Emoji': preset3Emoji,
             'widgetTheme': widgetTheme,
             'mascotType': mascotType,
+            'routineTexts': routineTexts,
+            'lastLogAt': lastLogMillis,
             'mascotBase64': mascotBase64 ?? '',
             'dataDate': dataDate,
             'baseGoal': baseGoal ?? dailyGoal,

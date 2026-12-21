@@ -75,6 +75,13 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
     super.dispose();
   }
 
+  // Closes the alarm for this time without logging any water
+  void _skip(WaterProvider provider) {
+    final id = provider.activeAlarm?.id;
+    if (id != null) unawaited(AlarmService().cancelSnooze(id));
+    provider.snoozeActiveAlarm();
+  }
+
   void _snooze(WaterProvider provider) {
     final id = provider.activeAlarm?.id;
     if (id != null) unawaited(AlarmService().snoozeAlarm(id));
@@ -541,6 +548,16 @@ class _AlarmActiveScreenState extends State<AlarmActiveScreen>
                                   ),
                                   style: TextButton.styleFrom(
                                     foregroundColor: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => _skip(provider),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Colors.white.withValues(alpha: 0.6),
+                                  ),
+                                  child: Text(
+                                    isEn ? 'Skip this time' : 'Bu seferlik geç',
+                                    style: const TextStyle(fontSize: 12),
                                   ),
                                 ),
                                 Text(

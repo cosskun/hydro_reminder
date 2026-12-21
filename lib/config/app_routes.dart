@@ -133,7 +133,6 @@ class MainNavigationLayoutState extends State<MainNavigationLayout> with Widgets
               showAboutDialog(
                 context: context,
                 applicationName: 'HydroSoft',
-                applicationVersion: '1.0.0',
                 applicationIcon: const Text('💧', style: TextStyle(fontSize: 32)),
                 children: [
                   Text(

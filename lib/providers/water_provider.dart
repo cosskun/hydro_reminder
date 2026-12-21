@@ -68,7 +68,6 @@ class WaterProvider with ChangeNotifier {
   // Apple Health (HealthKit) / Google Health Connect Integration State
   bool _isAppleHealthSyncEnabled = false;
   bool _isAppleHealthAutoGoalEnabled = false;
-  int _todayHealthSteps = 0;
   bool _pendingHealthPermissionFromSettings = false;
   bool _pendingNotificationPermissionFromSettings = false;
 
@@ -204,7 +203,6 @@ class WaterProvider with ChangeNotifier {
   bool get isBackTapEnabled => _isBackTapEnabled;
   bool get isAppleHealthSyncEnabled => _isAppleHealthSyncEnabled;
   bool get isAppleHealthAutoGoalEnabled => _isAppleHealthAutoGoalEnabled;
-  int get todayHealthSteps => _todayHealthSteps;
   bool get isOngoingNotificationEnabled => _isOngoingNotificationEnabled;
 
   // Effective Daily Target (Base Goal + Daily Boosts)
@@ -584,11 +582,6 @@ class WaterProvider with ChangeNotifier {
     final healthSettings = await _storageService.getAppleHealthSettings();
     _isAppleHealthSyncEnabled = healthSettings['isEnabled'] ?? false;
     _isAppleHealthAutoGoalEnabled = healthSettings['isAutoGoalEnabled'] ?? false;
-    if (_isAppleHealthSyncEnabled) {
-      try {
-        _todayHealthSteps = await HealthService().getTodaySteps();
-      } catch (_) {}
-    }
 
     // Ongoing Live Progress Notification
     _isOngoingNotificationEnabled = await _storageService.getOngoingNotificationSetting();
@@ -685,7 +678,6 @@ class WaterProvider with ChangeNotifier {
             isEnabled: true,
             isAutoGoalEnabled: _isAppleHealthAutoGoalEnabled,
           );
-          _todayHealthSteps = await HealthService().getTodaySteps();
           notifyListeners();
         }
       } else if (_isAppleHealthSyncEnabled) {
@@ -696,9 +688,6 @@ class WaterProvider with ChangeNotifier {
             isEnabled: false,
             isAutoGoalEnabled: _isAppleHealthAutoGoalEnabled,
           );
-          notifyListeners();
-        } else {
-          _todayHealthSteps = await HealthService().getTodaySteps();
           notifyListeners();
         }
       }
@@ -731,11 +720,6 @@ class WaterProvider with ChangeNotifier {
     }
     if (isAutoGoalEnabled != null) {
       _isAppleHealthAutoGoalEnabled = isAutoGoalEnabled;
-    }
-    if (_isAppleHealthSyncEnabled) {
-      try {
-        _todayHealthSteps = await HealthService().getTodaySteps();
-      } catch (_) {}
     }
     notifyListeners();
 
@@ -774,15 +758,6 @@ class WaterProvider with ChangeNotifier {
     return count;
   }
 
-  // Refresh step count from Apple Health
-  Future<void> refreshHealthSteps() async {
-    if (_isAppleHealthSyncEnabled) {
-      try {
-        _todayHealthSteps = await HealthService().getTodaySteps();
-        notifyListeners();
-      } catch (_) {}
-    }
-  }
 
   // Update Ongoing Live Progress Notification Setting (checks OS permission first if enabling)
   Future<bool> updateOngoingNotificationSetting(bool isEnabled) async {
@@ -1748,7 +1723,6 @@ class WaterProvider with ChangeNotifier {
     _isBackTapEnabled = true;
     _isAppleHealthSyncEnabled = false;
     _isAppleHealthAutoGoalEnabled = false;
-    _todayHealthSteps = 0;
     _pendingHealthPermissionFromSettings = false;
     _pendingNotificationPermissionFromSettings = false;
     _isOngoingNotificationEnabled = false;

@@ -14,17 +14,10 @@ class HealthService {
   final Health _health = Health();
   bool _isConfigured = false;
 
-  static final List<HealthDataType> _requestedTypes = [
-    HealthDataType.WATER,
-    HealthDataType.STEPS,
-    HealthDataType.ACTIVE_ENERGY_BURNED,
-  ];
+  // Only water is read and written; nothing else is requested
+  static final List<HealthDataType> _requestedTypes = [HealthDataType.WATER];
 
-  static final List<HealthDataAccess> _permissions = [
-    HealthDataAccess.READ_WRITE,
-    HealthDataAccess.READ,
-    HealthDataAccess.READ,
-  ];
+  static final List<HealthDataAccess> _permissions = [HealthDataAccess.READ_WRITE];
 
   /// Check if HealthKit / Health Connect is supported on current platform
   bool get isSupported => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
@@ -79,7 +72,6 @@ class HealthService {
         return true;
       }
 
-      // Check if water permission was granted even if optional step/calorie permission was skipped
       final waterGranted = await hasPermissions();
       if (waterGranted == true) {
         return true;
@@ -145,21 +137,6 @@ class HealthService {
     } catch (e) {
       debugPrint('HealthService writeWaterLog error: $e');
       return false;
-    }
-  }
-
-  /// Get today's total steps from Apple Health
-  Future<int> getTodaySteps() async {
-    if (!isSupported) return 0;
-    try {
-      await init();
-      final now = DateTime.now();
-      final midnight = DateTime(now.year, now.month, now.day);
-      final steps = await _health.getTotalStepsInInterval(midnight, now);
-      return steps ?? 0;
-    } catch (e) {
-      debugPrint('HealthService getTodaySteps error: $e');
-      return 0;
     }
   }
 }

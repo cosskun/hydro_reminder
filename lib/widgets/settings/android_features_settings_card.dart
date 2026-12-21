@@ -299,15 +299,6 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _buildFeatureRow(
-                  '⌚',
-                  isEn ? 'Smartwatch & Band Integration' : 'Akıllı Saat & Bileklik Uyumu',
-                  isEn
-                      ? 'Steps from Galaxy Watch, Xiaomi Mi Fitness, Huawei Health, or Fitbit are automatically read to balance hydration.'
-                      : 'Galaxy Watch, Xiaomi Mi Fitness, Huawei Health veya Fitbit adımlarınız otomatik okunur ve hidrasyon ihtiyacınız dengelenir.',
-                  isDark,
-                ),
-                const SizedBox(height: 10),
-                _buildFeatureRow(
                   '🔒',
                   isEn ? 'End-to-End Privacy' : 'Uçtan Uca Gizlilik',
                   isEn
@@ -831,8 +822,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         isEn
-                            ? 'Sync logged water and smartwatch steps with Health Connect.'
-                            : 'İçilen suları ve akıllı saat adımlarını Health Connect ile eşitleyin.',
+                            ? 'Sync logged water with Health Connect.'
+                            : 'İçilen suları Health Connect ile eşitleyin.',
                         style: TextStyle(
                           fontSize: 11,
                           color: isDark ? const Color(0xFF94A3B8) : Colors.grey,
@@ -916,31 +907,6 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
               ],
             ),
           ),
-          if (provider.todayHealthSteps > 0)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0B132B) : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const Text('👟', style: TextStyle(fontSize: 16)),
-                  const SizedBox(width: 8),
-                  Text(
-                    isEn
-                        ? 'Today\'s Steps: ${provider.todayHealthSteps} steps (Health Connect)'
-                        : 'Bugünkü Adım: ${provider.todayHealthSteps} adım (Health Connect)',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ],
     );

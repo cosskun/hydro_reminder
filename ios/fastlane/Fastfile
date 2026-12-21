@@ -339,6 +339,13 @@ platform :ios do
       app_res_id,
       "KEYCHAIN_SHARING"
     )
+    enable_bundle_capability(
+      ENV["APP_STORE_CONNECT_KEY_ID"],
+      ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
+      app_res_id,
+      "HEALTHKIT"
+    )
 
     widget_res_id = ensure_bundle_id_exists(
       ENV["APP_STORE_CONNECT_KEY_ID"],
@@ -373,6 +380,20 @@ platform :ios do
       has_keychain = File.read(app_profile_path).include?("keychain-access-groups")
     end
     UI.message("Keychain Sharing capability confirmed in profile: #{has_keychain}")
+
+    # The entitlement is added only when the profile carries HealthKit, since
+    # signing fails when an entitlement is missing from the profile.
+    if app_profile_path && File.exist?(app_profile_path) &&
+       File.read(app_profile_path).include?("com.apple.developer.healthkit")
+      entitlements_path = File.expand_path("../Runner/Runner.entitlements", __dir__)
+      begin
+        sh("/usr/libexec/PlistBuddy", "-c", "Add :com.apple.developer.healthkit bool true", entitlements_path)
+      rescue => e
+        UI.important("HealthKit entitlement not added (already present?): #{e.message}")
+      end
+    else
+      UI.important("HealthKit is missing from the provisioning profile; Apple Health will not work in this build")
+    end
 
     update_code_signing_settings(
       use_automatic_signing: false,

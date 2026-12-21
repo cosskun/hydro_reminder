@@ -191,7 +191,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '3. Apple Health (HealthKit) & Google Health Connect',
                       'body':
-                          'Health synchronization is disabled by default. Only when you explicitly grant permission in Settings will logged water intake (Dietary Water / Hydration) be written to your health app, and daily steps read. This data is never used for advertising or data mining.',
+                          'Health synchronization is disabled by default. Only when you explicitly grant permission in Settings will logged water intake (Dietary Water / Hydration) be written to your health app. This data is never used for advertising or data mining.',
                     },
                     {
                       'heading': '4. Right to Erasure & Data Deletion',
@@ -213,7 +213,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '3. Apple Sağlık (HealthKit) & Google Health Connect',
                       'body':
-                          'Sağlık senkronizasyonu varsayılan olarak kapalıdır. Yalnızca siz Ayarlar ekranından açıkça izin verdiğinizde içtiğiniz su miktarı (Dietary Water / Hydration) sağlık uygulamasına yazılır ve günlük adım sayınız okunur. Bu veriler reklam veya veri madenciliği amacıyla asla kullanılmaz.',
+                          'Sağlık senkronizasyonu varsayılan olarak kapalıdır. Yalnızca siz Ayarlar ekranından açıkça izin verdiğinizde içtiğiniz su miktarı (Dietary Water / Hydration) sağlık uygulamasına yazılır. Bu veriler reklam veya veri madenciliği amacıyla asla kullanılmaz.',
                     },
                     {
                       'heading': '4. KVKK Kapsamında Unutulma ve Veri Silme Hakkı',

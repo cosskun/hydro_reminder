@@ -332,15 +332,6 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _buildCommandTile(
-                  '⌚',
-                  isEn ? 'Apple Watch & Activity Sync' : 'Apple Watch & Aktivite Uyumu',
-                  isEn
-                      ? 'Steps and active calories recorded by Apple Watch or iPhone are factored into your daily hydration balance.'
-                      : 'Apple Watch veya iPhone\'unuzun kaydettiği adım ve aktif kalori verileri ile günlük su dengeniz kusursuz hesaplanır.',
-                  isDark,
-                ),
-                const SizedBox(height: 10),
-                _buildCommandTile(
                   '🔒',
                   isEn ? 'Privacy & Security' : 'Gizlilik & Güvenlik',
                   isEn
@@ -681,31 +672,6 @@ class IosShortcutsSettingsCard extends StatelessWidget {
               ],
             ),
           ),
-          if (provider.todayHealthSteps > 0)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0B132B) : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const Text('👟', style: TextStyle(fontSize: 16)),
-                  const SizedBox(width: 8),
-                  Text(
-                    isEn
-                        ? 'Today\'s Steps: ${provider.todayHealthSteps} steps'
-                        : 'Bugünkü Adım: ${provider.todayHealthSteps} adım',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
 
         const Divider(height: 20, thickness: 0.5),

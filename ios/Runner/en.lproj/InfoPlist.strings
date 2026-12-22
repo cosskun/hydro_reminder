@@ -3,3 +3,6 @@
 "NSAppleMusicUsageDescription" = "Go Sip lets you pick an audio file to use as your own alarm sound.";
 "NSHealthShareUsageDescription" = "Go Sip asks for permission to read your water records in Apple Health.";
 "NSHealthUpdateUsageDescription" = "Go Sip asks for permission to save the water you drink to Nutrition > Water in Apple Health.";
+"NSPhotoLibraryUsageDescription" = "Go Sip may access your media library when selecting a custom alarm sound file.";
+"NSCameraUsageDescription" = "Go Sip does not capture photos directly, but the file picker framework requires this description.";
+"NSLocationWhenInUseUsageDescription" = "Go Sip uses this description only because the Apple Health SDK references location APIs; your location is not collected.";

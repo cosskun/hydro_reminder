@@ -62,6 +62,12 @@
 	<string>Go Sip asks for permission to read your water records in Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Go Sip asks for permission to save the water you drink to Nutrition &gt; Water in Apple Health.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Go Sip may access your media library when selecting a custom alarm sound file.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Go Sip does not capture photos directly, but the file picker framework requires this description.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Go Sip uses this description only because the Apple Health SDK references location APIs; your location is not collected.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

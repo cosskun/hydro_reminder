@@ -3,3 +3,6 @@
 "NSAppleMusicUsageDescription" = "İçsene, özel alarm sesi olarak kullanabilmeniz için ses dosyanızı seçmenize izin verir.";
 "NSHealthShareUsageDescription" = "İçsene, Apple Sağlık'taki su kayıtlarınızı okuyabilmek için izin ister.";
 "NSHealthUpdateUsageDescription" = "İçsene, içtiğiniz su miktarlarını Apple Sağlık uygulamasındaki Beslenme > Su bölümüne kaydetmek için yazma izni ister.";
+"NSPhotoLibraryUsageDescription" = "İçsene, özel alarm sesi dosyası seçerken medya kitaplığınıza erişebilir.";
+"NSCameraUsageDescription" = "İçsene doğrudan fotoğraf çekmez; bu açıklama yalnızca dosya seçici bileşeni için gereklidir.";
+"NSLocationWhenInUseUsageDescription" = "Bu açıklama yalnızca Apple Sağlık SDK'sı konum API'lerine referans verdiği için eklenmiştir; konumunuz toplanmaz.";

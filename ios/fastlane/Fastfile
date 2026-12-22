@@ -198,10 +198,12 @@ def attach_widget_extension_to_xcodeproj(team_id, widget_bundle_id, widget_profi
   swift_file_3 = widget_group.new_file("HydroLiveActivityAttributes.swift")
   widget_group.new_file("Info.plist")
   widget_group.new_file("HydroWidgets.entitlements")
+  privacy_file = widget_group.new_file("PrivacyInfo.xcprivacy")
 
   widget_target.source_build_phase.add_file_reference(swift_file_1, true)
   widget_target.source_build_phase.add_file_reference(swift_file_2, true)
   widget_target.source_build_phase.add_file_reference(swift_file_3, true)
+  widget_target.resources_build_phase.add_file_reference(privacy_file, true)
 
   # Widget name per device language (Turkish: İçsene, otherwise: Go Sip)
   strings_group = widget_group.new_variant_group("InfoPlist.strings")
@@ -359,7 +361,7 @@ platform :ios do
       ENV["APP_STORE_CONNECT_ISSUER_ID"],
       ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
       app_res_id,
-      "TIME_SENSITIVE_NOTIFICATIONS"
+      "USER_NOTIFICATIONS_TIME_SENSITIVE"
     )
 
     widget_res_id = ensure_bundle_id_exists(

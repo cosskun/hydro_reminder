@@ -81,7 +81,7 @@ class HydroLiveActivityManager {
             } else {
                 // Request a new activity - triggers native iOS permission prompt if first time
                 do {
-                    let attributes = HydroLiveActivityAttributes(activityTitle: "HydroSoft Canlı Su Takibi")
+                    let attributes = HydroLiveActivityAttributes(activityTitle: "İçsene! Canlı Su Takibi")
                     let newActivity: Activity<HydroLiveActivityAttributes>
                     if #available(iOS 16.2, *) {
                         let content = ActivityContent(state: state, staleDate: nil)

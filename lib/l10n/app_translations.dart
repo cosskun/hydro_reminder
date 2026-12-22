@@ -2,7 +2,7 @@ class AppTranslations {
   static const Map<String, Map<String, String>> _values = {
     'tr': {
       // General & Navigation
-      'app_name': 'HydroSoft',
+      'app_name': 'İçsene',
       'tab_dashboard': 'Ana Sayfa',
       'tab_history': 'Geçmiş & Analiz',
       'tab_alarms': 'Alarmlar',
@@ -113,7 +113,7 @@ class AppTranslations {
     },
     'en': {
       // General & Navigation
-      'app_name': 'HydroSoft',
+      'app_name': 'Go Sip',
       'tab_dashboard': 'Home',
       'tab_history': 'History & Stats',
       'tab_alarms': 'Alarms',

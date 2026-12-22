@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../config/app_constants.dart';
 import '../l10n/app_translations.dart';
 import '../providers/water_provider.dart';
 
@@ -223,7 +224,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'HydroSoft',
+                  AppBrand.shout(provider.language),
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w900,

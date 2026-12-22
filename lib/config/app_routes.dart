@@ -9,6 +9,7 @@ import '../screens/history_screen.dart';
 import '../screens/alarms_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/alarm_active_screen.dart';
+import 'app_constants.dart';
 
 class AppRouter extends StatelessWidget {
   const AppRouter({super.key});
@@ -107,7 +108,7 @@ class MainNavigationLayoutState extends State<MainNavigationLayout> with Widgets
         title: Row(
           children: [
             Text(
-              'HydroSoft',
+              AppBrand.shout(provider.language),
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 color: theme.colorScheme.primary,
@@ -132,13 +133,13 @@ class MainNavigationLayoutState extends State<MainNavigationLayout> with Widgets
             onPressed: () {
               showAboutDialog(
                 context: context,
-                applicationName: 'HydroSoft',
+                applicationName: AppBrand.name(provider.language),
                 applicationIcon: const Text('💧', style: TextStyle(fontSize: 32)),
                 children: [
                   Text(
                     isEn
-                        ? 'HydroSoft is an intelligent hydration assistant that calculates personalized daily water goals based on your weight, age, and gender, keeping you hydrated with timely notifications.'
-                        : 'HydroSoft, kilonuz, yaşınız ve cinsiyetinize özel su içme hedefleri belirleyen ve sizi düzenli aralıklarla uyararak hidrasyon dengenizi korumanızı sağlayan akıllı bir hatırlatıcıdır.',
+                        ? 'Go Sip is an intelligent hydration assistant that calculates personalized daily water goals based on your weight, age, and gender, keeping you hydrated with timely notifications.'
+                        : 'İçsene, kilonuz, yaşınız ve cinsiyetinize özel su içme hedefleri belirleyen ve sizi düzenli aralıklarla uyararak hidrasyon dengenizi korumanızı sağlayan akıllı bir hatırlatıcıdır.',
                   ),
                 ],
               );

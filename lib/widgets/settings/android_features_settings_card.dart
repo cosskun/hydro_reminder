@@ -22,8 +22,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
         SnackBar(
           content: Text(
             isEn
-                ? '⚡ "HydroSoft Quick Water Tile" is already added to your notification panel!'
-                : '⚡ "HydroSoft Su Ekle" kutucuğu zaten bildirim panelinizde ekli!',
+                ? '⚡ "Go Sip Quick Water Tile" is already added to your notification panel!'
+                : '⚡ "İçsene Su Ekle" kutucuğu zaten bildirim panelinizde ekli!',
           ),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
@@ -163,8 +163,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                 _buildStepTile(
                   '3',
                   isEn
-                      ? 'Find "$presetEmoji HydroSoft Quick Water" in available tiles.'
-                      : 'Eklenebilir butonlar arasından "$presetEmoji HydroSoft Su Ekle" kutucuğunu bulun.',
+                      ? 'Find "$presetEmoji Go Sip Quick Water" in available tiles.'
+                      : 'Eklenebilir butonlar arasından "$presetEmoji İçsene Su Ekle" kutucuğunu bulun.',
                   isDark,
                   primary,
                 ),
@@ -280,8 +280,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   isEn
-                      ? 'Through Health Connect, HydroSoft connects seamlessly with your entire Android health ecosystem:'
-                      : 'Health Connect sayesinde HydroSoft tüm Android sağlık ekosisteminizle çift yönlü konuşur:',
+                      ? 'Through Health Connect, Go Sip connects seamlessly with your entire Android health ecosystem:'
+                      : 'Health Connect sayesinde İçsene tüm Android sağlık ekosisteminizle çift yönlü konuşur:',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
@@ -592,8 +592,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           isEn
-                              ? 'Shortcuts available when long-pressing HydroSoft icon on your home screen:'
-                              : 'Telefonunuzun ana ekranında HydroSoft uygulama simgesine parmağınızı basılı tuttuğunuzda açılan hazır kısayollar:',
+                              ? 'Shortcuts available when long-pressing Go Sip icon on your home screen:'
+                              : 'Telefonunuzun ana ekranında İçsene uygulama simgesine parmağınızı basılı tuttuğunuzda açılan hazır kısayollar:',
                           style: TextStyle(
                             fontSize: 11,
                             color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
@@ -667,8 +667,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         isEn
-                            ? '💡 Info: These shortcuts run on your device home screen. Long-press the HydroSoft icon for 1 second on your home screen to take quick actions directly.'
-                            : '💡 Bilgi: Bu kısayollar telefonunuzun ana ekranında çalışır. Ana ekranda HydroSoft simgesine 1 saniye basılı tuttuğunuzda açılan menüden doğrudan işlem yapabilirsiniz.',
+                            ? '💡 Info: These shortcuts run on your device home screen. Long-press the Go Sip icon for 1 second on your home screen to take quick actions directly.'
+                            : '💡 Bilgi: Bu kısayollar telefonunuzun ana ekranında çalışır. Ana ekranda İçsene simgesine 1 saniye basılı tuttuğunuzda açılan menüden doğrudan işlem yapabilirsiniz.',
                         style: TextStyle(
                           fontSize: 11,
                           color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
@@ -929,8 +929,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
             SnackBar(
               content: Text(
                 isEn
-                    ? '💡 Long-press the HydroSoft icon on your home screen to use "$label".'
-                    : '💡 "$label" kısayolunu kullanmak için telefonunuzun ana ekranında HydroSoft simgesine parmağınızı basılı tutun.',
+                    ? '💡 Long-press the Go Sip icon on your home screen to use "$label".'
+                    : '💡 "$label" kısayolunu kullanmak için telefonunuzun ana ekranında İçsene simgesine parmağınızı basılı tutun.',
               ),
               backgroundColor: Theme.of(context).colorScheme.primary,
               behavior: SnackBarBehavior.floating,
@@ -1031,8 +1031,8 @@ class AndroidFeaturesSettingsCard extends StatelessWidget {
                               ? '📌 Home screen pin dialog opened for "$title"!'
                               : '📌 "$title" için ana ekrana ekleme penceresi açıldı!')
                           : (isEn
-                              ? 'Touch and hold an empty space on your home screen and select "Widgets > HydroSoft".'
-                              : 'Telefonunuzun ana ekranında boş bir yere basılı tutup "Widget\'lar > HydroSoft" menüsünden ekleyebilirsiniz.'),
+                              ? 'Touch and hold an empty space on your home screen and select "Widgets > Go Sip".'
+                              : 'Telefonunuzun ana ekranında boş bir yere basılı tutup "Widget\'lar > İçsene" menüsünden ekleyebilirsiniz.'),
                     ),
                     backgroundColor: pinned ? const Color(0xFF10B981) : Theme.of(context).colorScheme.primary,
                     behavior: SnackBarBehavior.floating,

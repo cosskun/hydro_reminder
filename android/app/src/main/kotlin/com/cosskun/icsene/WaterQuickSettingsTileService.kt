@@ -1,4 +1,4 @@
-package com.antigravity.hydro_reminder.hydro_reminder
+package com.cosskun.icsene
 
 import android.app.PendingIntent
 import android.content.Intent

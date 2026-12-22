@@ -369,7 +369,7 @@ class MascotDialogue {
   });
 }
 
-/// The Official Mascots for HydroSoft
+/// The Official Mascots for the app
 class MascotCatalog {
   static const MascotCharacter vitality = MascotCharacter(
     id: 'vitality',

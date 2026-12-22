@@ -17,7 +17,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const notifications = MethodChannel('dexterous.com/flutter/local_notifications');
-  const native = MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+  const native = MethodChannel('com.cosskun.icsene/alarm_haptics');
 
   // IDs are the fixed ones in AlarmService
   const endOfDayId = 8888;

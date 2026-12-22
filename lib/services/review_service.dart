@@ -11,8 +11,8 @@ class ReviewService {
   static const String _keyLastPromptDate = 'last_review_prompt_date_v1';
   static const String _keyPromptCount = 'review_prompt_count_v1';
 
-  // HydroSoft iOS App Store ID (Allocated on Apple App Store Connect)
-  static const String appStoreId = '6743126744';
+  // İçsene iOS App Store ID (Allocated on Apple App Store Connect)
+  static const String appStoreId = '6850694895';
 
   final InAppReview _inAppReview = InAppReview.instance;
 

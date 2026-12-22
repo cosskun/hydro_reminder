@@ -60,7 +60,7 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 const SizedBox(height: 16),
                 _buildCommandTile(
                   '💧',
-                  isEn ? '"Hey Siri, I drank 250 ml water with HydroSoft"' : '"Hey Siri, HydroSoft ile 250 ml su içtim"',
+                  isEn ? '"Hey Siri, I drank 250 ml water with Go Sip"' : '"Hey Siri, İçsene ile 250 ml su içtim"',
                   isEn ? 'Adds specified amount to your day and speaks remaining goal.' : 'Belirttiğiniz miktarı gününüze ekler ve kalan hedefi seslendirir.',
                   isDark,
                   primary,
@@ -68,7 +68,7 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _buildCommandTile(
                   '🥛',
-                  isEn ? '"Hey Siri, add a glass of water with HydroSoft"' : '"Hey Siri, HydroSoft ile bir bardak su ekle"',
+                  isEn ? '"Hey Siri, add a glass of water with Go Sip"' : '"Hey Siri, İçsene ile bir bardak su ekle"',
                   isEn ? 'Logs default glass amount (+200 ml).' : 'Varsayılan bardak miktarını (+200 ml) kaydeder.',
                   isDark,
                   primary,
@@ -76,7 +76,7 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _buildCommandTile(
                   '📊',
-                  isEn ? '"Hey Siri, how much water did I drink today with HydroSoft?"' : '"Hey Siri, HydroSoft bugün ne kadar su içtim?"',
+                  isEn ? '"Hey Siri, how much water did I drink today with Go Sip?"' : '"Hey Siri, İçsene bugün ne kadar su içtim?"',
                   isEn ? 'Answers with your total intake today and remaining hydration need.' : 'Bugünkü toplam tüketiminizi ve kalan ihtiyacınızı sesli yanıtlar.',
                   isDark,
                   primary,
@@ -172,7 +172,7 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 _buildStepTile(
                   '3',
-                  isEn ? 'Under Shortcuts, assign "Quick Water Selector" (HydroSoft).' : 'Kestirmeler bölümünden "Hızlı Su Seçimi" (HydroSoft) eylemini atayın.',
+                  isEn ? 'Under Shortcuts, assign "Quick Water Selector" (Go Sip).' : 'Kestirmeler bölümünden "Hızlı Su Seçimi" (İçsene) eylemini atayın.',
                   isDark,
                   primary,
                 ),
@@ -313,8 +313,8 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   isEn
-                      ? 'HydroSoft offers seamless two-way integration with Apple Health:'
-                      : 'HydroSoft, Apple Sağlık uygulaması ile çift yönlü tam entegrasyon sunar:',
+                      ? 'Go Sip offers seamless two-way integration with Apple Health:'
+                      : 'İçsene, Apple Sağlık uygulaması ile çift yönlü tam entegrasyon sunar:',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
@@ -326,8 +326,8 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                   '💧',
                   isEn ? 'Automatic Water Logging' : 'Otomatik Su Yazma',
                   isEn
-                      ? 'All water entries logged via HydroSoft or Siri are immediately written to Apple Health "Nutrition > Water".'
-                      : 'HydroSoft veya Siri üzerinden eklediğiniz tüm su kayıtları Apple Sağlık "Beslenme > Su" kategorisine anında yazılır.',
+                      ? 'All water entries logged via Go Sip or Siri are immediately written to Apple Health "Nutrition > Water".'
+                      : 'İçsene veya Siri üzerinden eklediğiniz tüm su kayıtları Apple Sağlık "Beslenme > Su" kategorisine anında yazılır.',
                   isDark,
                 ),
                 const SizedBox(height: 10),
@@ -846,8 +846,8 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 _buildStepTile(
                   '3',
                   isEn
-                      ? 'Select "HydroSoft" from the list and add Small or Medium interactive widget.'
-                      : 'Listeden "HydroSoft"u seçip Küçük veya Orta boy etkileşimli widget\'ı ekleyin.',
+                      ? 'Select "Go Sip" from the list and add Small or Medium interactive widget.'
+                      : 'Listeden "İçsene"yi seçip Küçük veya Orta boy etkileşimli widget\'ı ekleyin.',
                   isDark,
                   primary,
                 ),
@@ -873,8 +873,8 @@ class IosShortcutsSettingsCard extends StatelessWidget {
                 _buildStepTile(
                   '2',
                   isEn
-                      ? 'Tap "Add Widgets" box under the clock and select HydroSoft water ring.'
-                      : 'Saatin altındaki "Araç Takımı Ekle" kutusuna dokunup "HydroSoft" su halkasını seçin.',
+                      ? 'Tap "Add Widgets" box under the clock and select Go Sip water ring.'
+                      : 'Saatin altındaki "Araç Takımı Ekle" kutusuna dokunup "İçsene" su halkasını seçin.',
                   isDark,
                   primary,
                 ),

@@ -180,8 +180,8 @@ void main() {
 
   group('AppTranslations Tests', () {
     test('Translates keys correctly in both Turkish and English', () {
-      expect(AppTranslations.get('app_name', lang: 'tr'), 'HydroSoft');
-      expect(AppTranslations.get('app_name', lang: 'en'), 'HydroSoft');
+      expect(AppTranslations.get('app_name', lang: 'tr'), 'İçsene');
+      expect(AppTranslations.get('app_name', lang: 'en'), 'Go Sip');
 
       expect(AppTranslations.get('tab_dashboard', lang: 'tr'), 'Ana Sayfa');
       expect(AppTranslations.get('tab_dashboard', lang: 'en'), 'Home');

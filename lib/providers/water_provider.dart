@@ -807,7 +807,7 @@ class WaterProvider with ChangeNotifier {
         lastLogTime: latestLogTime,
       );
       final String mascotEmoji = status['emoji'] ?? '💧';
-      final String widgetTitle = status['routineTitle'] ?? status['title'] ?? 'HydroSoft';
+      final String widgetTitle = status['routineTitle'] ?? status['title'] ?? AppBrand.name(_language);
       final String widgetMessage = status['routineMessage'] ?? status['message'] ?? 'Bugün düzenli su içmeyi unutma!';
 
       await AlarmService().updateOngoingProgressNotification(

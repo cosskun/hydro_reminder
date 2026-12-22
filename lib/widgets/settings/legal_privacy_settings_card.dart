@@ -153,8 +153,8 @@ class LegalPrivacySettingsCard extends StatelessWidget {
       children: [
         Text(
           isEn
-              ? 'HydroSoft never transfers your data to external servers; 100% of your information is stored on your device.'
-              : 'HydroSoft verilerinizi hiçbir dış sunucuya aktarmaz; tüm bilgileriniz %100 cihazınızda saklanır.',
+              ? 'Go Sip never transfers your data to external servers; 100% of your information is stored on your device.'
+              : 'İçsene verilerinizi hiçbir dış sunucuya aktarmaz; tüm bilgileriniz %100 cihazınızda saklanır.',
           style: TextStyle(
             fontSize: 11.5,
             color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
@@ -181,7 +181,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '1. 100% On-Device Data Storage (Serverless Architecture)',
                       'body':
-                          'Your age, weight, gender, daily water goals, and beverage logs entered in HydroSoft are stored strictly on your phone’s secure local storage. None of your personal data is sent to remote servers, sold, or shared with third parties.',
+                          'Your age, weight, gender, daily water goals, and beverage logs entered in Go Sip are stored strictly on your phone’s secure local storage. None of your personal data is sent to remote servers, sold, or shared with third parties.',
                     },
                     {
                       'heading': '2. Notification & Alarm Permissions',
@@ -203,7 +203,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '1. %100 Cihaz İçi Veri Saklama (Sunucusuz Mimari)',
                       'body':
-                          'HydroSoft uygulamasında girdiğiniz yaş, kilo, cinsiyet, günlük su hedefleri ve içecek kayıtları yalnızca kendi telefonunuzun güvenli yerel hafızasında saklanır. Hiçbir kişisel veriniz uzak sunuculara gönderilmez, satılmaz veya üçüncü taraflarla paylaşılmaz.',
+                          'İçsene uygulamasında girdiğiniz yaş, kilo, cinsiyet, günlük su hedefleri ve içecek kayıtları yalnızca kendi telefonunuzun güvenli yerel hafızasında saklanır. Hiçbir kişisel veriniz uzak sunuculara gönderilmez, satılmaz veya üçüncü taraflarla paylaşılmaz.',
                     },
                     {
                       'heading': '2. Bildirim ve Alarm İzinleri',
@@ -243,7 +243,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '1. Not Medical Advice (Medical Disclaimer)',
                       'body':
-                          'HydroSoft is developed solely to encourage healthy hydration habits and remind you to drink water. No calculations, notifications, or tips in the app replace professional medical diagnosis, treatment, or physician advice.',
+                          'Go Sip is developed solely to encourage healthy hydration habits and remind you to drink water. No calculations, notifications, or tips in the app replace professional medical diagnosis, treatment, or physician advice.',
                     },
                     {
                       'heading': '2. Special Medical Conditions',
@@ -260,7 +260,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                     {
                       'heading': '1. Tıbbi Tavsiye Değildir (Medical Disclaimer)',
                       'body':
-                          'HydroSoft yalnızca genel sağlıklı yaşam alışkanlığı kazandırma ve su içmeyi hatırlatma amacıyla geliştirilmiştir. Uygulama içerisindeki hiçbir hesaplama, bildirim veya ipucu tıbbi teşhis, tedavi veya hekim tavsiyesi yerine geçmez.',
+                          'İçsene yalnızca genel sağlıklı yaşam alışkanlığı kazandırma ve su içmeyi hatırlatma amacıyla geliştirilmiştir. Uygulama içerisindeki hiçbir hesaplama, bildirim veya ipucu tıbbi teşhis, tedavi veya hekim tavsiyesi yerine geçmez.',
                     },
                     {
                       'heading': '2. Özel Sağlık Durumları',

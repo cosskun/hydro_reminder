@@ -121,7 +121,7 @@ struct QuickLogMenuIntent: AppIntent {
     var preset: WaterPresetEntity?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("HydroSoft \(\.$preset) ekle")
+        Summary("İçsene \(\.$preset) ekle")
     }
 
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog {
@@ -130,7 +130,7 @@ struct QuickLogMenuIntent: AppIntent {
         let isBackTapEnabled = featureFlag("ios_back_tap_enabled", prefs: prefs)
 
         if !isBackTapEnabled {
-            return .result(value: "Özellik Kapalı", dialog: "HydroSoft ayarlarında Arkaya Dokunma özelliği kapalı.")
+            return .result(value: "Özellik Kapalı", dialog: "İçsene ayarlarında Arkaya Dokunma özelliği kapalı.")
         }
 
         let selectedPreset: WaterPresetEntity
@@ -200,13 +200,13 @@ struct QuickLogMenuIntent: AppIntent {
 @available(iOS 16.0, macOS 13.0, watchOS 9.0, tvOS 16.0, *)
 struct LogWaterIntent: AppIntent {
     static var title: LocalizedStringResource = "Su Ekle"
-    static var description = IntentDescription("HydroSoft gününüze belirtilen miktarda su ekler.")
+    static var description = IntentDescription("İçsene gününüze belirtilen miktarda su ekler.")
 
     @Parameter(title: "Miktar (ml)", default: 250)
     var amount: Int
 
     static var parameterSummary: some ParameterSummary {
-        Summary("HydroSoft ile \(\.$amount) ml su ekle")
+        Summary("İçsene ile \(\.$amount) ml su ekle")
     }
 
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog {
@@ -215,7 +215,7 @@ struct LogWaterIntent: AppIntent {
         let isSiriEnabled = featureFlag("ios_siri_shortcuts_enabled", prefs: prefs)
 
         if !isSiriEnabled {
-            return .result(value: "Özellik Kapalı", dialog: "HydroSoft ayarlarında Siri ile Sesli Komut özelliği kapalı.")
+            return .result(value: "Özellik Kapalı", dialog: "İçsene ayarlarında Siri ile Sesli Komut özelliği kapalı.")
         }
 
         queuePendingLog(amountMl: amount, prefs: prefs)

@@ -28,19 +28,19 @@ class AlarmService with WidgetsBindingObserver {
       FlutterLocalNotificationsPlugin();
 
   static const String _channelId = 'hydro_reminder_alarms';
-  static const String _channelName = 'HydroSoft Alarmları';
+  static const String _channelName = 'Su Alarmları';
   static const String _channelDesc = 'Su zamanı hatırlatıcı alarmları';
 
   static const String _summaryChannelId = 'hydro_summary_channel';
-  static const String _summaryChannelName = 'HydroSoft Gün Sonu Özeti';
+  static const String _summaryChannelName = 'Gün Sonu Özeti';
   static const String _summaryChannelDesc = 'Günlük içilen ve kalan su miktarı özeti';
 
   static const String _tipsChannelId = 'hydro_tips_channel_v2';
-  static const String _tipsChannelName = 'HydroSoft Sağlık İpuçları';
+  static const String _tipsChannelName = 'Sağlık İpuçları';
   static const String _tipsChannelDesc = 'Sağlıklı su tüketimi ve uyku hatırlatıcıları';
 
   static const String _ongoingChannelId = 'hydro_ongoing_progress';
-  static const String _ongoingChannelName = 'HydroSoft Canlı İlerleme';
+  static const String _ongoingChannelName = 'Canlı İlerleme';
   static const String _ongoingChannelDesc = 'Bildirim çubuğunda sabit canlı su takip paneli';
 
   static const int _endOfDayNotificationId = 8888;
@@ -1301,7 +1301,7 @@ class AlarmService with WidgetsBindingObserver {
   Future<void> openNotificationSettings() async {
     if (kIsWeb) return;
     try {
-      const channel = MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+      const channel = MethodChannel('com.cosskun.icsene/alarm_haptics');
       await channel.invokeMethod('openNotificationSettings');
     } catch (_) {}
   }
@@ -1310,7 +1310,7 @@ class AlarmService with WidgetsBindingObserver {
   Future<void> openShortcutsApp() async {
     if (kIsWeb) return;
     try {
-      const channel = MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+      const channel = MethodChannel('com.cosskun.icsene/alarm_haptics');
       await channel.invokeMethod('openShortcutsApp');
     } catch (_) {}
   }
@@ -1358,7 +1358,7 @@ class AlarmService with WidgetsBindingObserver {
     int streakDays = 0,
     String mascotType = 'cat',
     String mascotEmoji = '💧',
-    String mascotTitle = 'HydroSoft',
+    String mascotTitle = 'İçsene!',
     String mascotSubtitle = 'Bugün düzenli su içmeyi unutma!',
     String widgetTheme = 'ocean',
   }) async {
@@ -1446,8 +1446,8 @@ class AlarmService with WidgetsBindingObserver {
 
       final isEn = (_provider?.language ?? 'tr') == 'en';
       final panelTitle = isEn
-          ? '$statusEmoji HydroSoft • Goal: $safeGoal ml ($percentClamped%)'
-          : '$statusEmoji HydroSoft • Hedef: $safeGoal ml (%$percentClamped)';
+          ? '$statusEmoji Go Sip! • Goal: $safeGoal ml ($percentClamped%)'
+          : '$statusEmoji İçsene! • Hedef: $safeGoal ml (%$percentClamped)';
       final panelBody = isEn
           ? 'Today: $todayConsumed ml  |  Remaining: $remaining ml'
           : 'Bugün: $todayConsumed ml  |  Kalan: $remaining ml';

@@ -7,8 +7,8 @@
         android:shortcutLongLabel="@string/shortcut_cup_long">
         <intent
             android:action="es.antonborri.home_widget.action.LAUNCH"
-            android:targetPackage="com.antigravity.hydro_reminder.hydro_reminder"
-            android:targetClass="com.antigravity.hydro_reminder.hydro_reminder.MainActivity"
+            android:targetPackage="com.cosskun.icsene"
+            android:targetClass="com.cosskun.icsene.MainActivity"
             android:data="hydroreminder://log?amount=200" />
     </shortcut>
 
@@ -20,8 +20,8 @@
         android:shortcutLongLabel="@string/shortcut_bottle_long">
         <intent
             android:action="es.antonborri.home_widget.action.LAUNCH"
-            android:targetPackage="com.antigravity.hydro_reminder.hydro_reminder"
-            android:targetClass="com.antigravity.hydro_reminder.hydro_reminder.MainActivity"
+            android:targetPackage="com.cosskun.icsene"
+            android:targetClass="com.cosskun.icsene.MainActivity"
             android:data="hydroreminder://log?amount=330" />
     </shortcut>
 
@@ -33,8 +33,8 @@
         android:shortcutLongLabel="@string/shortcut_wave_long">
         <intent
             android:action="es.antonborri.home_widget.action.LAUNCH"
-            android:targetPackage="com.antigravity.hydro_reminder.hydro_reminder"
-            android:targetClass="com.antigravity.hydro_reminder.hydro_reminder.MainActivity"
+            android:targetPackage="com.cosskun.icsene"
+            android:targetClass="com.cosskun.icsene.MainActivity"
             android:data="hydroreminder://log?amount=500" />
     </shortcut>
 
@@ -46,8 +46,8 @@
         android:shortcutLongLabel="@string/shortcut_stats_long">
         <intent
             android:action="es.antonborri.home_widget.action.LAUNCH"
-            android:targetPackage="com.antigravity.hydro_reminder.hydro_reminder"
-            android:targetClass="com.antigravity.hydro_reminder.hydro_reminder.MainActivity"
+            android:targetPackage="com.cosskun.icsene"
+            android:targetClass="com.cosskun.icsene.MainActivity"
             android:data="hydroreminder://stats" />
     </shortcut>
 </shortcuts>

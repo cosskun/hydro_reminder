@@ -146,10 +146,10 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                 _buildStepItem(
                   step: '3',
                   emoji: '💧',
-                  title: isEn ? 'Add Action > "Open HydroSoft"' : 'Eylem Ekle > "HydroSoft\'u Aç"',
+                  title: isEn ? 'Add Action > "Open Go Sip"' : 'Eylem Ekle > "İçsene\'yi Aç"',
                   desc: isEn
-                      ? 'Search for "HydroSoft" and choose "Open HydroSoft". Tap Done! HydroSoft then opens at that time; if the phone is locked you may need to unlock it first.'
-                      : 'Arama kutusuna "HydroSoft" yazıp "HydroSoft\'u Aç" eylemini seçin ve Bitti\'ye basın. Saat geldiğinde HydroSoft açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
+                      ? 'Search for "Go Sip" and choose "Open Go Sip". Tap Done! Go Sip then opens at that time; if the phone is locked you may need to unlock it first.'
+                      : 'Arama kutusuna "İçsene" yazıp "İçsene\'yi Aç" eylemini seçin ve Bitti\'ye basın. Saat geldiğinde İçsene açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
                   isDark: isDark,
                   primary: primary,
                 ),
@@ -386,8 +386,8 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                     emoji: '🔊',
                     title: isEn ? 'Loud Alarm Ringtone' : 'Yüksek Sesli Kesintisiz Çalma',
                     desc: isEn
-                        ? 'Ensure your physical Silent/Mute switch on the side of your iPhone is turned OFF. In iOS Settings > HydroSoft, keep "Time Sensitive Notifications" enabled. We now ring with 20+ second looping alarm chimes!'
-                        : 'iPhone\'unuzun yan tarafındaki Sessiz Mod (Mute Switch) anahtarının kapalı olduğundan emin olun. Ayarlar > HydroSoft bölümünden "Zaman Duyarlı Bildirimler"e izin verin. Alarmlar artık 20+ saniye boyunca kesintisiz çalar.',
+                        ? 'Ensure your physical Silent/Mute switch on the side of your iPhone is turned OFF. In iOS Settings > Go Sip, keep "Time Sensitive Notifications" enabled. We now ring with 20+ second looping alarm chimes!'
+                        : 'iPhone\'unuzun yan tarafındaki Sessiz Mod (Mute Switch) anahtarının kapalı olduğundan emin olun. Ayarlar > İçsene bölümünden "Zaman Duyarlı Bildirimler"e izin verin. Alarmlar artık 20+ saniye boyunca kesintisiz çalar.',
                     isDark: isDark,
                   ),
                   const SizedBox(height: 4),
@@ -414,8 +414,8 @@ class _IosAlarmTipCardState extends State<IosAlarmTipCard> {
                     emoji: '⚡',
                     title: isEn ? 'Open at alarm time (Apple Shortcuts)' : 'Alarm saatinde açma (Apple Kestirmeler)',
                     desc: isEn
-                        ? 'Want HydroSoft to open without tapping the notification? In Apple Shortcuts > Automation > New Automation > Time of Day > Select "Run Immediately" > Add Action "Open HydroSoft". At that time HydroSoft opens; if the phone is locked you may need to unlock it first.'
-                        : 'Bildirime basmadan HydroSoft\'un açılmasını isterseniz: Apple Kestirmeler (Shortcuts) > Otomasyon > Yeni Otomasyon > Günün Saati > "Hemen Çalıştır"ı seçin > "HydroSoft\'u Aç" eylemini bağlayın. Saat geldiğinde HydroSoft açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
+                        ? 'Want Go Sip to open without tapping the notification? In Apple Shortcuts > Automation > New Automation > Time of Day > Select "Run Immediately" > Add Action "Open Go Sip". At that time Go Sip opens; if the phone is locked you may need to unlock it first.'
+                        : 'Bildirime basmadan İçsene\'nin açılmasını isterseniz: Apple Kestirmeler (Shortcuts) > Otomasyon > Yeni Otomasyon > Günün Saati > "Hemen Çalıştır"ı seçin > "İçsene\'yi Aç" eylemini bağlayın. Saat geldiğinde İçsene açılır; telefon kilitliyse önce kilidi açmanız gerekebilir.',
                     isDark: isDark,
                   ),
                   const SizedBox(height: 14),

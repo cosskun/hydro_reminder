@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.health.WRITE_HYDRATION"/>
 
     <application
-        android:label="HydroSoft"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:forceDarkAllowed="false"
@@ -70,7 +70,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- HydroSoft AppWidgets Providers -->
+        <!-- Icsene AppWidgets Providers -->
         <receiver
             android:name=".WaterProgressWidgetProvider"
             android:label="💧 Günlük İlerleme ve Hızlı Ekle (4x2)"
@@ -107,7 +107,7 @@
                 android:resource="@xml/water_mini_widget_info" />
         </receiver>
 
-        <!-- HydroSoft Quick Settings Tile Service (Android 7.0+) -->
+        <!-- Icsene Quick Settings Tile Service (Android 7.0+) -->
         <service
             android:name=".WaterQuickSettingsTileService"
             android:icon="@drawable/ic_quick_tile_water"

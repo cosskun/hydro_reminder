@@ -16,12 +16,12 @@ import ActivityKit
   static var sharedHapticsChannel: FlutterMethodChannel?
   static var pendingShortcutUri: String?
 
-  private static let appGroupId = "group.com.antigravity.hydroReminder"
+  private static let appGroupId = "group.com.cosskun.icsene"
   private static let keychainAccessGroups = [
-    "BHYTLHA722.com.antigravity.hydroreminder.shared",
-    "BHYTLHA722.com.antigravity.hydroreminder.hydroReminder"
+    "BHYTLHA722.com.cosskun.icsene.shared",
+    "BHYTLHA722.com.cosskun.icsene"
   ]
-  private static let keychainService = "com.antigravity.hydroreminder.widgetsync"
+  private static let keychainService = "com.cosskun.icsene.widgetsync"
   private static let keychainAccount = "hydro_widget_state_v1"
 
   static func handleIncomingUrl(_ url: URL) -> Bool {
@@ -175,7 +175,7 @@ import ActivityKit
         let streakDays = args["streakDays"] as? Int ?? 0
         let mascotType = args["mascotType"] as? String ?? "cat"
         let mascotEmoji = args["mascotEmoji"] as? String ?? "💧"
-        let mascotTitle = args["mascotTitle"] as? String ?? "HydroSoft"
+        let mascotTitle = args["mascotTitle"] as? String ?? ((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Go Sip") + "!")
         let mascotSubtitle = args["mascotSubtitle"] as? String ?? "Su içmeyi unutma!"
         let widgetTheme = args["widgetTheme"] as? String ?? "ocean"
 
@@ -235,7 +235,7 @@ import ActivityKit
 
   func setupMethodChannel(with messenger: FlutterBinaryMessenger) {
     let hapticsChannel = FlutterMethodChannel(
-      name: "com.antigravity.hydroReminder/alarm_haptics",
+      name: "com.cosskun.icsene/alarm_haptics",
       binaryMessenger: messenger
     )
     AppDelegate.sharedHapticsChannel = hapticsChannel
@@ -295,7 +295,7 @@ import ActivityKit
             let streakDays = args["streakDays"] as? Int ?? 0
             let mascotType = args["mascotType"] as? String ?? "cat"
             let mascotEmoji = args["mascotEmoji"] as? String ?? "💧"
-            let mascotTitle = args["mascotTitle"] as? String ?? "HydroSoft"
+            let mascotTitle = args["mascotTitle"] as? String ?? ((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Go Sip") + "!")
             let mascotSubtitle = args["mascotSubtitle"] as? String ?? "Su içmeyi unutma!"
             let widgetTheme = args["widgetTheme"] as? String ?? "ocean"
 

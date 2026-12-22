@@ -24,7 +24,7 @@ public struct HydroLiveActivityAttributes: ActivityAttributes {
             streakDays: Int = 0,
             mascotType: String = "cat",
             mascotEmoji: String = "🐱",
-            mascotTitle: String = "HydroSoft",
+            mascotTitle: String = ((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Go Sip") + "!"),
             mascotSubtitle: String = "Güne taze bir bardak su ile başla!",
             widgetTheme: String = "ocean"
         ) {
@@ -43,7 +43,7 @@ public struct HydroLiveActivityAttributes: ActivityAttributes {
 
     public var activityTitle: String
 
-    public init(activityTitle: String = "HydroSoft Canlı Su Takibi") {
+    public init(activityTitle: String = "İçsene! Canlı Su Takibi") {
         self.activityTitle = activityTitle
     }
 }

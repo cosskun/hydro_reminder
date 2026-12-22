@@ -203,6 +203,14 @@ def attach_widget_extension_to_xcodeproj(team_id, widget_bundle_id, widget_profi
   widget_target.source_build_phase.add_file_reference(swift_file_2, true)
   widget_target.source_build_phase.add_file_reference(swift_file_3, true)
 
+  # Widget name per device language (Turkish: İçsene, otherwise: Go Sip)
+  strings_group = widget_group.new_variant_group("InfoPlist.strings")
+  ["en", "tr"].each do |lang|
+    ref = strings_group.new_reference("#{lang}.lproj/InfoPlist.strings")
+    ref.name = lang
+  end
+  widget_target.resources_build_phase.add_file_reference(strings_group, true)
+
   ["WidgetKit", "SwiftUI", "AppIntents", "Security", "ActivityKit"].each do |fw_name|
     fw_ref = project.frameworks_group.new_reference("System/Library/Frameworks/#{fw_name}.framework")
     fw_ref.name = "#{fw_name}.framework"
@@ -322,15 +330,15 @@ platform :ios do
       )
     end
 
-    app_bundle_id = "com.antigravity.hydroreminder.hydroReminder"
-    widget_bundle_id = "com.antigravity.hydroreminder.hydroReminder.HydroWidgets"
+    app_bundle_id = "com.cosskun.icsene"
+    widget_bundle_id = "com.cosskun.icsene.HydroWidgets"
 
     app_res_id = ensure_bundle_id_exists(
       ENV["APP_STORE_CONNECT_KEY_ID"],
       ENV["APP_STORE_CONNECT_ISSUER_ID"],
       ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
       app_bundle_id,
-      "Hydro Reminder Su"
+      "Icsene"
     )
     enable_bundle_capability(
       ENV["APP_STORE_CONNECT_KEY_ID"],
@@ -352,7 +360,7 @@ platform :ios do
       ENV["APP_STORE_CONNECT_ISSUER_ID"],
       ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
       widget_bundle_id,
-      "Hydro Reminder Widgets"
+      "Icsene Widgets"
     )
     enable_bundle_capability(
       ENV["APP_STORE_CONNECT_KEY_ID"],

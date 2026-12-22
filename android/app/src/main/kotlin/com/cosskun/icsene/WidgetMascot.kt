@@ -1,4 +1,4 @@
-package com.antigravity.hydro_reminder.hydro_reminder
+package com.cosskun.icsene
 
 import android.content.Context
 import android.content.SharedPreferences

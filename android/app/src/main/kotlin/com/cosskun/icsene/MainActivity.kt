@@ -1,4 +1,4 @@
-package com.antigravity.hydro_reminder.hydro_reminder
+package com.cosskun.icsene
 
 import android.content.Context
 import android.media.AudioAttributes
@@ -14,7 +14,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterFragmentActivity() {
-    private val hapticsChannelName = "com.antigravity.hydroReminder/alarm_haptics"
+    private val hapticsChannelName = "com.cosskun.icsene/alarm_haptics"
     private var methodChannel: MethodChannel? = null
     private var pendingShortcutUri: String? = null
 

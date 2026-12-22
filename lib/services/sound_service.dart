@@ -49,7 +49,7 @@ class SoundService {
   }
 
   static const MethodChannel _hapticsChannel =
-      MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+      MethodChannel('com.cosskun.icsene/alarm_haptics');
 
   final AudioPlayer _alarmPlayer = AudioPlayer();
   final AudioPlayer _effectPlayer = AudioPlayer();

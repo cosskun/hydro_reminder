@@ -110,7 +110,7 @@ class NotificationConstants {
 }
 
 class WidgetConstants {
-  static const String appGroupId = 'group.com.antigravity.hydroReminder';
+  static const String appGroupId = 'group.com.cosskun.icsene';
 
   // Provider Names Android
   static const String androidProgressWidget = 'WaterProgressWidgetProvider';
@@ -131,4 +131,11 @@ class AlarmConstants {
   static const String cheatWarningAction = 'Lütfen suyunuzu içiniz.';
   static const String cheatWarningExplanation =
       'Bir bardak (250 ml) suyu sağlıklı bir şekilde tüketmek en az 5 saniye sürer. Vücudunuzun hidrasyon sağlığı için lütfen acele etmeyin ve suyunuzu yudumlayarak için.';
+}
+
+/// App name shown to the user. "!" belongs only to the logo, the opening
+/// screen and notifications; everywhere else use [name].
+class AppBrand {
+  static String name(String language) => language == 'en' ? 'Go Sip' : 'İçsene';
+  static String shout(String language) => '${name(language)}!';
 }

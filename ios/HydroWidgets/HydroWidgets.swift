@@ -4,12 +4,14 @@ import ImageIO
 import Security
 
 // App Group & Shared Keychain identifiers for sharing data with iOS widgets
-let appGroupId = "group.com.antigravity.hydroReminder"
+let appGroupId = "group.com.cosskun.icsene"
+// Localized app name (InfoPlist.strings)
+let appDisplayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Go Sip"
 let keychainAccessGroups = [
-    "BHYTLHA722.com.antigravity.hydroreminder.shared",
-    "BHYTLHA722.com.antigravity.hydroreminder.hydroReminder"
+    "BHYTLHA722.com.cosskun.icsene.shared",
+    "BHYTLHA722.com.cosskun.icsene"
 ]
-let keychainService = "com.antigravity.hydroreminder.widgetsync"
+let keychainService = "com.cosskun.icsene.widgetsync"
 let keychainAccount = "hydro_widget_state_v1"
 
 struct WaterWidgetEntry: TimelineEntry {
@@ -191,7 +193,7 @@ struct WaterTimelineProvider: TimelineProvider {
             dayLabels: ["Pe", "Cu", "Ct", "Pa", "Pt"],
             dayStatuses: [0, 0, 2, 2, 1],
             mascotEmoji: "😊",
-            mascotTitle: "HydroSoft",
+            mascotTitle: appDisplayName + "!",
             mascotSubtitle: "Günün yorgunluğunu taze suyla atalım.",
             preset1Emoji: "🥛",
             preset2Emoji: "🥤",
@@ -388,7 +390,7 @@ struct HydroWaterProgressBar: View {
     }
 }
 
-// Dynamic HydroSoft theme gradients based on hydration percentage and selected theme
+// Dynamic theme gradients based on hydration percentage and selected theme
 private func widgetCardGradient(for percentage: Int, theme: String = "ocean") -> LinearGradient {
     switch theme {
     case "glass":
@@ -1105,7 +1107,7 @@ struct WaterProgressWidget: Widget {
             WaterProgressWidgetEntryView(entry: entry)
                 .widgetBackground(widgetCardGradient(for: entry.percentage, theme: entry.widgetTheme))
         }
-        .configurationDisplayName("🔥 HydroSoft Seri & Maskot")
+        .configurationDisplayName("🔥 \(appDisplayName) Seri & Maskot")
         .description("Günlük seri, su barı, 5 günlük su takvimi, canlı maskot ve hızlı su ekleme.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
         .safeContentMarginsDisabled()
@@ -1304,7 +1306,7 @@ struct HydroLiveActivityWidget: Widget {
                                 .foregroundColor(Color.white.opacity(0.85))
                                 .lineLimit(1)
                             Spacer()
-                            Text("💧 HydroSoft")
+                            Text("💧 \(appDisplayName)")
                                 .font(.system(size: 10, weight: .bold))
                                 .foregroundColor(.cyan)
                         }

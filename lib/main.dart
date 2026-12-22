@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'config/app_constants.dart';
 import 'config/app_theme.dart';
 import 'config/app_routes.dart';
 import 'providers/water_provider.dart';
@@ -122,7 +123,7 @@ class HydroReminderApp extends StatelessWidget {
     final provider = Provider.of<WaterProvider>(context);
 
     return MaterialApp(
-      title: 'HydroSoft',
+      title: AppBrand.name(provider.language),
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       themeMode: provider.themeMode,

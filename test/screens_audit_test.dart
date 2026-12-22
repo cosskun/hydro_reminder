@@ -65,7 +65,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('HydroSoft'), findsOneWidget);
+      expect(find.text('İçsene!'), findsOneWidget);
       expect(find.text('Sağlıklı bir yaşam için kişisel hidrasyon asistanınız'), findsOneWidget);
       expect(find.text('Profil Bilgileriniz'), findsOneWidget);
 

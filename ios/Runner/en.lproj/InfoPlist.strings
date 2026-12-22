@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Go Sip";
+"CFBundleName" = "Go Sip";
+"NSAppleMusicUsageDescription" = "Go Sip lets you pick an audio file to use as your own alarm sound.";
+"NSHealthShareUsageDescription" = "Go Sip asks for permission to read your water records in Apple Health.";
+"NSHealthUpdateUsageDescription" = "Go Sip asks for permission to save the water you drink to Nutrition > Water in Apple Health.";

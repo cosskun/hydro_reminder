@@ -1,4 +1,4 @@
-# HydroSoft
+# İçsene (Go Sip)
 
 Water tracking and hydration reminder app (Flutter, Android and iOS).
 

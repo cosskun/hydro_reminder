@@ -9,7 +9,7 @@ class HealthService {
   HealthService._internal();
 
   static const MethodChannel _platformChannel =
-      MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+      MethodChannel('com.cosskun.icsene/alarm_haptics');
 
   final Health _health = Health();
   bool _isConfigured = false;

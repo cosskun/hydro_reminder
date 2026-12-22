@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-title HydroSoft Baslatici
+title Icsene Baslatici
 
 REM Proje dizinine gecis yap
 cd /d "%~dp0"
@@ -32,7 +32,7 @@ if exist "%USERPROFILE%\flutter\bin\flutter.bat" (
 :MENU
 cls
 echo =======================================================
-echo               HYDROSOFT BASLATICI
+echo               ICSENE BASLATICI
 echo =======================================================
 echo.
 echo  [1] Google Chrome ile Baslat (TAVSIYE EDILEN - Hizli ve Otomatik)
@@ -60,28 +60,28 @@ goto GECERSIZ
 
 :RUN_CHROME
 echo.
-echo [*] HydroSoft Chrome uzerinde baslatiliyor (Release mod - En Hizli)...
+echo [*] Icsene Chrome uzerinde baslatiliyor (Release mod - En Hizli)...
 echo.
 cmd /c "%FLUTTER_CMD% run -d chrome --release"
 goto BITTI
 
 :RUN_WEBSERVER
 echo.
-echo [*] HydroSoft Web Sunucusu baslatiliyor (http://localhost:8080)...
+echo [*] Icsene Web Sunucusu baslatiliyor (http://localhost:8080)...
 echo.
 cmd /c "%FLUTTER_CMD% run -d web-server --release --web-port=8080 --web-hostname=localhost"
 goto BITTI
 
 :RUN_EDGE
 echo.
-echo [*] HydroSoft Microsoft Edge uzerinde baslatiliyor (Release mod)...
+echo [*] Icsene Microsoft Edge uzerinde baslatiliyor (Release mod)...
 echo.
 cmd /c "%FLUTTER_CMD% run -d edge --release"
 goto BITTI
 
 :RUN_WINDOWS
 echo.
-echo [*] HydroSoft Windows uygulamasi olarak baslatiliyor...
+echo [*] Icsene Windows uygulamasi olarak baslatiliyor...
 echo.
 cmd /c "%FLUTTER_CMD% run -d windows"
 goto BITTI

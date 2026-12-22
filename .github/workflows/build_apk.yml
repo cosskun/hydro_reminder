@@ -45,4 +45,4 @@ jobs:
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           file: build/app/outputs/flutter-apk/app-release.apk
           testers: furkanc28@gmail.com, rumeysa1166metin@gmail.com, mtn.rumeysa@gmail.com
-          releaseNotes: "HydroSoft v1.0.0+47: Magaza izin temizligi, Apple HealthKit yetkisi, alarm ve ayar iyilestirmeleri."
+          releaseNotes: "İçsene v1.0.0+47: Magaza izin temizligi, Apple HealthKit yetkisi, alarm ve ayar iyilestirmeleri."

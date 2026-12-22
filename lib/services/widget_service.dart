@@ -12,9 +12,9 @@ class WidgetService {
   WidgetService._internal();
 
   static const MethodChannel _platformChannel =
-      MethodChannel('com.antigravity.hydroReminder/alarm_haptics');
+      MethodChannel('com.cosskun.icsene/alarm_haptics');
 
-  static const String appGroupId = 'group.com.antigravity.hydroReminder';
+  static const String appGroupId = 'group.com.cosskun.icsene';
   static const String androidProgressWidget = 'WaterProgressWidgetProvider';
   static const String androidQuickLogWidget = 'WaterQuickLogWidgetProvider';
   static const String androidMiniWidget = 'WaterMiniWidgetProvider';
@@ -373,7 +373,7 @@ class WidgetService {
     int streakDays = 0,
     String mascotType = 'cat',
     String mascotEmoji = '🐱',
-    String mascotTitle = 'HydroSoft',
+    String mascotTitle = 'İçsene!',
     String mascotSubtitle = 'Su içmeyi unutma!',
     String widgetTheme = 'ocean',
   }) async {

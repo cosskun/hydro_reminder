@@ -92,6 +92,19 @@ class MainActivity: FlutterFragmentActivity() {
                         openAppNotificationSettings()
                         result.success(true)
                     }
+                    "openExternalUrl" -> {
+                        val urlStr = call.argument<String>("url")
+                        if (!urlStr.isNullOrBlank()) {
+                            try {
+                                val viewIntent = android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(urlStr)
+                                )
+                                startActivity(viewIntent)
+                            } catch (_: Exception) {}
+                        }
+                        result.success(true)
+                    }
                     "openHealthConnectSettings" -> {
                         val opened = openHealthConnectSettingsPage()
                         result.success(opened)

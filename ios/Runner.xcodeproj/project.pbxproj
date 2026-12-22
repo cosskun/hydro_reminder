@@ -28,6 +28,7 @@
 		7884SND08000000000000002 /* sound_tibetan_bowl.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7884SND08000000000000001 /* sound_tibetan_bowl.wav */; };
 		7884SND09000000000000002 /* sound_water_drop.wav in Resources */ = {isa = PBXBuildFile; fileRef = 7884SND09000000000000001 /* sound_water_drop.wav */; };
 		1C5E0000000000000000A001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1C5E0000000000000000A002 /* InfoPlist.strings */; };
+		1C5E0000000000000000B001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1C5E0000000000000000B002 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,6 +85,7 @@
 		7884SND09000000000000001 /* sound_water_drop.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = sound_water_drop.wav; sourceTree = "<group>"; };
 		1C5E0000000000000000A003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1C5E0000000000000000A004 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		1C5E0000000000000000B002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -144,6 +146,7 @@
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
 				97C147021CF9000F007C117D /* Info.plist */,
+				1C5E0000000000000000B002 /* PrivacyInfo.xcprivacy */,
 				1C5E0000000000000000A002 /* InfoPlist.strings */,
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
@@ -268,6 +271,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				1C5E0000000000000000A001 /* InfoPlist.strings in Resources */,
+				1C5E0000000000000000B001 /* PrivacyInfo.xcprivacy in Resources */,
 				7884SND01000000000000002 /* sound_alarm_ring.wav in Resources */,
 				7884SND02000000000000002 /* sound_crystal_bell.wav in Resources */,
 				7884SND03000000000000002 /* sound_energy_chime.wav in Resources */,

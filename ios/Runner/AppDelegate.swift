@@ -270,6 +270,13 @@ import ActivityKit
           }
         }
         result(true)
+      } else if call.method == "openExternalUrl" {
+        if let args = call.arguments as? [String: Any],
+           let urlStr = args["url"] as? String,
+           let url = URL(string: urlStr) {
+          UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+        result(true)
       } else if call.method == "consumeInitialShortcutUri" {
         let uri = AppDelegate.pendingShortcutUri
         AppDelegate.pendingShortcutUri = nil

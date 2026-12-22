@@ -14,10 +14,10 @@ class HealthService {
   final Health _health = Health();
   bool _isConfigured = false;
 
-  // Only water is read and written; nothing else is requested
+  // Only water write access is requested; the app never reads health records
   static final List<HealthDataType> _requestedTypes = [HealthDataType.WATER];
 
-  static final List<HealthDataAccess> _permissions = [HealthDataAccess.READ_WRITE];
+  static final List<HealthDataAccess> _permissions = [HealthDataAccess.WRITE];
 
   /// Check if HealthKit / Health Connect is supported on current platform
   bool get isSupported => !kIsWeb && (Platform.isIOS || Platform.isAndroid);
@@ -106,7 +106,7 @@ class HealthService {
       }
       return await _health.hasPermissions(
         const [HealthDataType.WATER],
-        permissions: const [HealthDataAccess.READ_WRITE],
+        permissions: const [HealthDataAccess.WRITE],
       );
     } catch (e) {
       debugPrint('HealthService hasPermissions error: $e');

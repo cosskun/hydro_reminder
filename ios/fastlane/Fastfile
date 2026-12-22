@@ -354,6 +354,13 @@ platform :ios do
       app_res_id,
       "HEALTHKIT"
     )
+    enable_bundle_capability(
+      ENV["APP_STORE_CONNECT_KEY_ID"],
+      ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      ENV["APP_STORE_CONNECT_PRIVATE_KEY"],
+      app_res_id,
+      "TIME_SENSITIVE_NOTIFICATIONS"
+    )
 
     widget_res_id = ensure_bundle_id_exists(
       ENV["APP_STORE_CONNECT_KEY_ID"],
@@ -401,6 +408,18 @@ platform :ios do
       end
     else
       UI.important("HealthKit is missing from the provisioning profile; Apple Health will not work in this build")
+    end
+
+    if app_profile_path && File.exist?(app_profile_path) &&
+       File.read(app_profile_path).include?("com.apple.developer.usernotifications.time-sensitive")
+      entitlements_path = File.expand_path("../Runner/Runner.entitlements", __dir__)
+      begin
+        sh("/usr/libexec/PlistBuddy", "-c", "Add :com.apple.developer.usernotifications.time-sensitive bool true", entitlements_path)
+      rescue => e
+        UI.important("Time Sensitive Notifications entitlement not added (already present?): #{e.message}")
+      end
+    else
+      UI.important("Time Sensitive Notifications is missing from the provisioning profile")
     end
 
     update_code_signing_settings(

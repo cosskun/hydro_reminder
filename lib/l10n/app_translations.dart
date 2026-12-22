@@ -73,7 +73,7 @@ class AppTranslations {
       'ob_weight': 'Kilo',
       'ob_calculate': 'Hedefimi Hesapla',
       'ob_goal_ready': '💧 Günlük Hedefiniz Belirlendi! 💧',
-      'ob_goal_note': 'Bu hedef, EFSA ve WHO kılavuzları doğrultusunda vücut kütlenize göre hesaplanmıştır.\n(Bilgilendirme amaçlıdır; tıbbi tavsiye yerine geçmez. Özel sağlık durumunuz varsa doktorunuza danışınız.)',
+      'ob_goal_note': 'Bu hedef, kilonuz ve yaşınıza göre hesaplanan genel bir günlük su tüketimi tahminidir.\n(Bilgilendirme amaçlıdır; tıbbi tavsiye yerine geçmez. Özel sağlık durumunuz varsa doktorunuza danışınız.)',
       'ob_start': 'Uygulamaya Başla 🚀',
 
       // Settings
@@ -184,7 +184,7 @@ class AppTranslations {
       'ob_weight': 'Weight',
       'ob_calculate': 'Calculate My Goal',
       'ob_goal_ready': '💧 Your Daily Goal Is Set! 💧',
-      'ob_goal_note': 'This goal is based on your body weight, following EFSA and WHO guidelines.\n(For information only; it is not medical advice. If you have a health condition, please consult your doctor.)',
+      'ob_goal_note': 'This goal is a general daily hydration estimate based on your weight and age.\n(For information only; it is not medical advice. If you have a health condition, please consult your doctor.)',
       'ob_start': 'Get Started 🚀',
 
       // Settings

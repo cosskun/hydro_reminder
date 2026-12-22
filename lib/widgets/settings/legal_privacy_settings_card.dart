@@ -1,11 +1,27 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/water_provider.dart';
 import 'settings_card_wrapper.dart';
 
 class LegalPrivacySettingsCard extends StatelessWidget {
   const LegalPrivacySettingsCard({super.key});
+
+  static const MethodChannel _platformChannel =
+      MethodChannel('com.cosskun.icsene/alarm_haptics');
+  static const String privacyPolicyUrlTr =
+      'https://cosskun.github.io/hydro_reminder/privacy.html';
+  static const String privacyPolicyUrlEn =
+      'https://cosskun.github.io/hydro_reminder/privacy.html#en';
+
+  Future<void> _openPrivacyPolicyWeb(bool isEn) async {
+    try {
+      await _platformChannel.invokeMethod('openExternalUrl', {
+        'url': isEn ? privacyPolicyUrlEn : privacyPolicyUrlTr,
+      });
+    } catch (_) {}
+  }
 
   void _showLegalModal(
     BuildContext context, {
@@ -227,11 +243,20 @@ class LegalPrivacySettingsCard extends StatelessWidget {
         _buildLegalTile(
           context,
           isDark: isDark,
+          icon: Icons.open_in_new_rounded,
+          title: isEn ? 'Privacy Policy Website' : 'Gizlilik Politikası (Web Sayfası)',
+          subtitle: 'cosskun.github.io/hydro_reminder/privacy.html',
+          onTap: () => _openPrivacyPolicyWeb(isEn),
+        ),
+        const Divider(height: 16, thickness: 0.5),
+        _buildLegalTile(
+          context,
+          isDark: isDark,
           icon: Icons.medical_information_outlined,
-          title: isEn ? 'Medical Disclaimer & Scientific Sources' : 'Tıbbi Sorumluluk Reddi & Bilimsel Kaynaklar',
+          title: isEn ? 'Medical Disclaimer & Goal Info' : 'Tıbbi Sorumluluk Reddi & Hedef Bilgisi',
           subtitle: isEn
-              ? 'Hydration formula and health disclaimer (Medical Disclaimer).'
-              : 'Hidrasyon hesaplama formülü ve sağlık uyarısı (Medical Disclaimer).',
+              ? 'General hydration estimate and health disclaimer.'
+              : 'Genel hidrasyon tahmini ve sağlık uyarısı.',
           onTap: () => _showLegalModal(
             context,
             isDark: isDark,
@@ -251,9 +276,9 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                           'If you have kidney disease, cardiovascular conditions, pregnancy, breastfeeding, or a medical condition requiring fluid restriction or increase, always follow your physician’s explicit guidance rather than app recommendations.',
                     },
                     {
-                      'heading': '3. Scientific References (EFSA & WHO)',
+                      'heading': '3. Daily Goal Estimate',
                       'body':
-                          'The automatic daily hydration calculation is based on the European Food Safety Authority (EFSA) and World Health Organization (WHO) adult guidelines recommending 31–35 ml of water per kg of body weight.',
+                          'The suggested daily water goal is a general wellness estimate based on your weight, age, and gender (typically around 31–35 ml per kg of body weight). Individual needs vary with activity, climate, and diet, and you can edit your target at any time in Settings.',
                     },
                   ]
                 : const [
@@ -268,9 +293,9 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                           'Böbrek yetmezliği, kalp rahatsızlığı, gebelik, emzirme veya doktor tarafından sıvı kısıtlaması/artırımı önerilen özel bir tıbbi durumunuz varsa, uygulamanın önerdiği hedefler yerine mutlaka uzman doktorunuzun belirttiği günlük sıvı miktarını esas alınız.',
                     },
                     {
-                      'heading': '3. Bilimsel Referanslar (EFSA & WHO)',
+                      'heading': '3. Günlük Hedef Tahmini',
                       'body':
-                          'Uygulamadaki otomatik günlük su hedefi hesaplaması; Avrupa Gıda Güvenliği Otoritesi (EFSA - European Food Safety Authority) ve Dünya Sağlık Örgütü (WHO) yetişkin referans hidrasyon kılavuzlarındaki vücut ağırlığı başına ortalama 31–35 ml/kg standart formülüne dayanmaktadır.',
+                          'Uygulamadaki önerilen günlük su hedefi, kilonuz, yaşınız ve cinsiyetinize göre hesaplanan genel bir sağlıklı yaşam tahminidir (genellikle kilo başına 31–35 ml civarı). Günlük su ihtiyacı aktivite, iklim ve beslenmeye göre değişir; hedefinizi Ayarlar ekranından dilediğiniz zaman düzenleyebilirsiniz.',
                     },
                   ],
           ),

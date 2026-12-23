@@ -1115,7 +1115,7 @@ struct WaterProgressWidget: Widget {
             WaterProgressWidgetEntryView(entry: entry)
                 .widgetBackground(widgetCardGradient(for: entry.percentage, theme: entry.widgetTheme))
         }
-        .configurationDisplayName("🔥 \(appDisplayName) Seri & Maskot")
+        .configurationDisplayName("🔥 İçsene Seri & Maskot")
         .description("Günlük seri, su barı, 5 günlük su takvimi, canlı maskot ve hızlı su ekleme.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
         .safeContentMarginsDisabled()

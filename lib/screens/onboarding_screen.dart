@@ -203,23 +203,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     label: Text(provider.language == 'en' ? 'Türkçe' : 'English'),
                   ),
                 ),
-                // Pulsing Icon / Logo area
+                // App Logo area
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  width: 92,
+                  height: 92,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.shade100.withValues(alpha: 0.6),
-                        blurRadius: 18,
-                        spreadRadius: 4,
+                        color: const Color(0xFF1E3A8A).withValues(alpha: 0.25),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
-                  child: Text(
-                    '💧',
-                    style: TextStyle(fontSize: 54, color: Colors.blue.shade400),
+                  child: Image.asset(
+                    'assets/icon/app_icon.png',
+                    width: 92,
+                    height: 92,
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(height: 16),

@@ -205,13 +205,21 @@ struct WaterTimelineProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WaterWidgetEntry) -> Void) {
-        let entry = loadCurrentData(for: Date())
+        rollOverToToday()
+        let kcDict = loadKeychainPayload()
+        let prefs = UserDefaults(suiteName: appGroupId)
+        let entry = buildEntry(for: Date(), kcDict: kcDict, prefs: prefs, lastLog: parseLastLogDate(from: kcDict, prefs: prefs))
         completion(entry)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WaterWidgetEntry>) -> Void) {
         let now = Date()
         let calendar = Calendar.current
+        rollOverToToday()
+        let kcDict = loadKeychainPayload()
+        let prefs = UserDefaults(suiteName: appGroupId)
+        let last = parseLastLogDate(from: kcDict, prefs: prefs)
+
         var moments: [Date] = []
         // Times at which widgetRoutineKey can give a different answer
         let changes = [(0, 1), (6, 0), (9, 31), (11, 31), (14, 0), (16, 31), (17, 0), (19, 31), (21, 30)]
@@ -223,30 +231,26 @@ struct WaterTimelineProvider: TimelineProvider {
                 }
             }
         }
-        if let last = lastLogDate() {
+        if let last = last {
             moments.append(last.addingTimeInterval(45 * 60))
             moments.append(last.addingTimeInterval(210 * 60))
         }
         let horizon = now.addingTimeInterval(24 * 3600)
         let upcoming = moments.filter { $0 > now && $0 < horizon }.sorted()
 
-        let entries = ([now] + upcoming).map { loadCurrentData(for: $0) }
+        let entries = ([now] + upcoming).map { buildEntry(for: $0, kcDict: kcDict, prefs: prefs, lastLog: last) }
         let nextUpdate = calendar.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
         let timeline = Timeline(entries: entries, policy: .after(nextUpdate))
         completion(timeline)
     }
 
-    private func lastLogDate() -> Date? {
-        let raw = stringValue(from: loadKeychainPayload(), prefs: UserDefaults(suiteName: appGroupId),
-                              key: "lastLogAt", defaultVal: "")
+    private func parseLastLogDate(from kcDict: [String: Any]?, prefs: UserDefaults?) -> Date? {
+        let raw = stringValue(from: kcDict, prefs: prefs, key: "lastLogAt", defaultVal: "")
         guard let millis = Double(raw) else { return nil }
         return Date(timeIntervalSince1970: millis / 1000)
     }
 
-    private func loadCurrentData(for date: Date = Date()) -> WaterWidgetEntry {
-        rollOverToToday()
-        let kcDict = loadKeychainPayload()
-        let prefs = UserDefaults(suiteName: appGroupId)
+    private func buildEntry(for date: Date = Date(), kcDict: [String: Any]?, prefs: UserDefaults?, lastLog: Date?) -> WaterWidgetEntry {
 
         // An entry after midnight starts from zero
         let sameDay = Calendar.current.isDate(date, inSameDayAs: Date())
@@ -324,7 +328,7 @@ struct WaterTimelineProvider: TimelineProvider {
         let widgetTheme = stringValue(from: kcDict, prefs: prefs, key: "widgetTheme", defaultVal: "ocean")
         let mascotType = stringValue(from: kcDict, prefs: prefs, key: "mascotType", defaultVal: "cat")
 
-        let routineKey = widgetRoutineKey(percent: percent, streak: streak, lastLog: lastLogDate(), date: date)
+        let routineKey = widgetRoutineKey(percent: percent, streak: streak, lastLog: lastLog, date: date)
         var title = finalTitle
         var subtitle = finalSub
         let rawTexts = stringValue(from: kcDict, prefs: prefs, key: "routineTexts", defaultVal: "")
@@ -565,7 +569,11 @@ func widgetRoutineKey(percent: Int, streak: Int, lastLog: Date?, date: Date) -> 
     return "evening"
 }
 
-private let routineImageCache = NSCache<NSString, UIImage>()
+private let routineImageCache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 3
+    return cache
+}()
 
 // The pictures ship inside the host app's Flutter assets (Runner.app holds this
 // extension under PlugIns/). Decoded as thumbnails to stay within widget memory.
@@ -578,7 +586,7 @@ private func bundledMascotImage(mascot: String, routine: String) -> UIImage? {
         .appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/mascots/\(name).png")
     let options: [CFString: Any] = [
         kCGImageSourceCreateThumbnailFromImageAlways: true,
-        kCGImageSourceThumbnailMaxPixelSize: 400
+        kCGImageSourceThumbnailMaxPixelSize: 320
     ]
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
           let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)

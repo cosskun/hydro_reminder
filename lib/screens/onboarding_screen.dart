@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/app_constants.dart';
 import '../l10n/app_translations.dart';
 import '../providers/water_provider.dart';
+import '../widgets/settings/legal_privacy_settings_card.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -17,6 +19,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final TextEditingController _weightController = TextEditingController(text: '70');
   
   int? _calculatedGoal;
+  bool _acceptedPrivacy = false;
+  bool _acceptedDisclaimer = false;
 
   // Stored gender values stay Turkish; only the labels are translated
   static const Map<String, String> _genderKeys = {
@@ -397,19 +401,70 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                      // Action Button (Integrated cleanly inside the card, right below the inputs)
+                      const SizedBox(height: 16),
+                      // Legal & Consent Checkboxes (strictly unchecked by default for KVKK/GDPR compliance)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.blue.shade100),
+                        ),
+                        child: Column(
+                          children: [
+                            _buildConsentRow(
+                              key: const Key('onboarding_privacy_checkbox'),
+                              value: _acceptedPrivacy,
+                              onChanged: (v) => setState(() => _acceptedPrivacy = v ?? false),
+                              linkText: provider.language == 'en'
+                                  ? 'Privacy Policy & KVKK Notice'
+                                  : 'Gizlilik Politikası ve KVKK Aydınlatma Metni',
+                              suffixText: provider.language == 'en'
+                                  ? ' — I have read and accept how my data is stored on-device.'
+                                  : '\'ni okudum, verilerimin yalnızca cihazımda saklandığını anladım ve onaylıyorum.',
+                              onLinkTap: () => LegalPrivacySettingsCard.showPrivacyPolicyModal(
+                                context,
+                                isDark: false,
+                                isEn: provider.language == 'en',
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            _buildConsentRow(
+                              key: const Key('onboarding_disclaimer_checkbox'),
+                              value: _acceptedDisclaimer,
+                              onChanged: (v) => setState(() => _acceptedDisclaimer = v ?? false),
+                              linkText: provider.language == 'en'
+                                  ? 'Terms & Medical Disclaimer'
+                                  : 'Kullanım Koşulları ve Tıbbi Sorumluluk Reddi',
+                              suffixText: provider.language == 'en'
+                                  ? ' — I acknowledge the water target is a general estimate, not medical advice.'
+                                  : '\'ni okudum; su hedefinin tıbbi tavsiye değil genel tahmin olduğunu kabul ediyorum.',
+                              onLinkTap: () => LegalPrivacySettingsCard.showMedicalDisclaimerModal(
+                                context,
+                                isDark: false,
+                                isEn: provider.language == 'en',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      // Action Button (Enabled only when user actively checks both consents)
                       ElevatedButton(
-                        onPressed: _calculateAndShowGoal,
+                        onPressed: (_acceptedPrivacy && _acceptedDisclaimer)
+                            ? _calculateAndShowGoal
+                            : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue.shade600,
+                          disabledBackgroundColor: Colors.blueGrey.shade200,
                           foregroundColor: Colors.white,
+                          disabledForegroundColor: Colors.white70,
                           minimumSize: const Size(double.infinity, 50),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          elevation: 3,
+                          elevation: (_acceptedPrivacy && _acceptedDisclaimer) ? 3 : 0,
                           shadowColor: Colors.blue.shade300,
                         ),
                         child: Row(
@@ -438,6 +493,60 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildConsentRow({
+    required Key key,
+    required bool value,
+    required ValueChanged<bool?> onChanged,
+    required String linkText,
+    required String suffixText,
+    required VoidCallback onLinkTap,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: Checkbox(
+            key: key,
+            value: value,
+            onChanged: onChanged,
+            activeColor: Colors.blue.shade700,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.35,
+                  color: Colors.blueGrey.shade800,
+                ),
+                children: [
+                  TextSpan(
+                    text: linkText,
+                    style: TextStyle(
+                      color: Colors.blue.shade700,
+                      fontWeight: FontWeight.bold,
+                      decoration: TextDecoration.underline,
+                    ),
+                    recognizer: TapGestureRecognizer()..onTap = onLinkTap,
+                  ),
+                  TextSpan(text: suffixText),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

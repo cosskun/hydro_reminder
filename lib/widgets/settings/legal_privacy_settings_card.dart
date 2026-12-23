@@ -15,7 +15,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
   static const String privacyPolicyUrlEn =
       'https://cosskun.github.io/hydro_reminder/privacy.html#en';
 
-  Future<void> _openPrivacyPolicyWeb(bool isEn) async {
+  static Future<void> openPrivacyPolicyWeb(bool isEn) async {
     try {
       await _platformChannel.invokeMethod('openExternalUrl', {
         'url': isEn ? privacyPolicyUrlEn : privacyPolicyUrlTr,
@@ -23,13 +23,125 @@ class LegalPrivacySettingsCard extends StatelessWidget {
     } catch (_) {}
   }
 
-  void _showLegalModal(
+  static void showPrivacyPolicyModal(
+    BuildContext context, {
+    required bool isDark,
+    required bool isEn,
+  }) {
+    _showLegalModal(
+      context,
+      isDark: isDark,
+      emoji: '🔒',
+      title: isEn ? 'Privacy Policy & KVKK' : 'Gizlilik Politikası & KVKK',
+      buttonText: isEn ? 'I Have Read and Understood' : 'Okudum, Anladım',
+      webLinkLabel: isEn ? 'Open Privacy Policy Website' : 'Gizlilik Politikasını Web\'de Aç',
+      onWebLinkTap: () => openPrivacyPolicyWeb(isEn),
+      sections: isEn
+          ? const [
+              {
+                'heading': '1. 100% On-Device Data Storage (Serverless Architecture)',
+                'body':
+                    'Your age, weight, gender, daily water goals, and beverage logs entered in Go Sip are stored strictly on your phone’s secure local storage. None of your personal data is sent to remote servers, sold, or shared with third parties.',
+              },
+              {
+                'heading': '2. Notification & Alarm Permissions',
+                'body':
+                    'Notification permissions are only used to send water reminders at your designated hours, show the live progress bar, and display end-of-day summaries. If denied or disabled, in-app notification toggles turn off automatically and no notifications are sent.',
+              },
+              {
+                'heading': '3. Apple Health (HealthKit) & Google Health Connect',
+                'body':
+                    'Health synchronization is disabled by default. Only when you explicitly grant permission in Settings will logged water intake (Dietary Water / Hydration) be written to your health app. This data is never used for advertising or data mining.',
+              },
+              {
+                'heading': '4. Right to Erasure & Data Deletion',
+                'body':
+                    'You can permanently and irreversibly erase all your historical logs by tapping "Reset All Data" under Settings > Danger Zone, or simply by uninstalling the application from your device.',
+              },
+            ]
+          : const [
+              {
+                'heading': '1. %100 Cihaz İçi Veri Saklama (Sunucusuz Mimari)',
+                'body':
+                    'İçsene uygulamasında girdiğiniz yaş, kilo, cinsiyet, günlük su hedefleri ve içecek kayıtları yalnızca kendi telefonunuzun güvenli yerel hafızasında saklanır. Hiçbir kişisel veriniz uzak sunuculara gönderilmez, satılmaz veya üçüncü taraflarla paylaşılmaz.',
+              },
+              {
+                'heading': '2. Bildirim ve Alarm İzinleri',
+                'body':
+                    'Bildirim izni yalnızca belirlediğiniz saatlerde su içme hatırlatıcısı, canlı ilerleme çubuğu ve gün sonu özeti göstermek için kullanılır. Bildirim iznini reddetmeniz veya kapatmanız halinde uygulama içi bildirim anahtarları otomatik olarak kapanır ve hiçbir bildirim gönderilmez.',
+              },
+              {
+                'heading': '3. Apple Sağlık (HealthKit) & Google Health Connect',
+                'body':
+                    'Sağlık senkronizasyonu varsayılan olarak kapalıdır. Yalnızca siz Ayarlar ekranından açıkça izin verdiğinizde içtiğiniz su miktarı (Dietary Water / Hydration) sağlık uygulamasına yazılır. Bu veriler reklam veya veri madenciliği amacıyla asla kullanılmaz.',
+              },
+              {
+                'heading': '4. KVKK Kapsamında Unutulma ve Veri Silme Hakkı',
+                'body':
+                    'Ayarlar > Tehlikeli Bölge altındaki "Tüm Verileri Sıfırla" butonunu kullanarak veya uygulamayı cihazınızdan kaldırarak tüm geçmiş kayıtlarınızı kalıcı ve geri döndürülemez biçimde silebilirsiniz.',
+              },
+            ],
+    );
+  }
+
+  static void showMedicalDisclaimerModal(
+    BuildContext context, {
+    required bool isDark,
+    required bool isEn,
+  }) {
+    _showLegalModal(
+      context,
+      isDark: isDark,
+      emoji: '⚕️',
+      title: isEn ? 'Terms & Medical Disclaimer' : 'Kullanım Koşulları & Tıbbi Sorumluluk Reddi',
+      buttonText: isEn ? 'I Have Read and Understood' : 'Okudum, Anladım',
+      sections: isEn
+          ? const [
+              {
+                'heading': '1. Not Medical Advice (Medical Disclaimer)',
+                'body':
+                    'Go Sip is developed solely to encourage healthy hydration habits and remind you to drink water. No calculations, notifications, or tips in the app replace professional medical diagnosis, treatment, or physician advice.',
+              },
+              {
+                'heading': '2. Special Medical Conditions',
+                'body':
+                    'If you have kidney disease, cardiovascular conditions, pregnancy, breastfeeding, or a medical condition requiring fluid restriction or increase, always follow your physician’s explicit guidance rather than app recommendations.',
+              },
+              {
+                'heading': '3. Daily Goal Estimate',
+                'body':
+                    'The suggested daily water goal is a general wellness estimate based on your weight, age, and gender (typically around 31–35 ml per kg of body weight). Individual needs vary with activity, climate, and diet, and you can edit your target at any time in Settings.',
+              },
+            ]
+          : const [
+              {
+                'heading': '1. Tıbbi Tavsiye Değildir (Medical Disclaimer)',
+                'body':
+                    'İçsene yalnızca genel sağlıklı yaşam alışkanlığı kazandırma ve su içmeyi hatırlatma amacıyla geliştirilmiştir. Uygulama içerisindeki hiçbir hesaplama, bildirim veya ipucu tıbbi teşhis, tedavi veya hekim tavsiyesi yerine geçmez.',
+              },
+              {
+                'heading': '2. Özel Sağlık Durumları',
+                'body':
+                    'Böbrek yetmezliği, kalp rahatsızlığı, gebelik, emzirme veya doktor tarafından sıvı kısıtlaması/artırımı önerilen özel bir tıbbi durumunuz varsa, uygulamanın önerdiği hedefler yerine mutlaka uzman doktorunuzun belirttiği günlük sıvı miktarını esas alınız.',
+              },
+              {
+                'heading': '3. Günlük Hedef Tahmini',
+                'body':
+                    'Uygulamadaki önerilen günlük su hedefi, kilonuz, yaşınız ve cinsiyetinize göre hesaplanan genel bir sağlıklı yaşam tahminidir (genellikle kilo başına 31–35 ml civarı). Günlük su ihtiyacı aktivite, iklim ve beslenmeye göre değişir; hedefinizi Ayarlar ekranından dilediğiniz zaman düzenleyebilirsiniz.',
+              },
+            ],
+    );
+  }
+
+  static void _showLegalModal(
     BuildContext context, {
     required bool isDark,
     required String emoji,
     required String title,
     required List<Map<String, String>> sections,
     String buttonText = 'Okudum, Anladım',
+    String? webLinkLabel,
+    VoidCallback? onWebLinkTap,
   }) {
     final primary = Theme.of(context).colorScheme.primary;
     showModalBottomSheet(
@@ -129,7 +241,18 @@ class LegalPrivacySettingsCard extends StatelessWidget {
                         },
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    if (webLinkLabel != null && onWebLinkTap != null) ...[
+                      const SizedBox(height: 6),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: onWebLinkTap,
+                          icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                          label: Text(webLinkLabel, style: const TextStyle(fontSize: 12.5)),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -186,58 +309,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
           subtitle: isEn
               ? 'Data processing, local storage, health permissions, and deletion rights.'
               : 'Veri işleme, yerel depolama, sağlık izinleri ve silme haklarınız.',
-          onTap: () => _showLegalModal(
-            context,
-            isDark: isDark,
-            emoji: '🔒',
-            title: isEn ? 'Privacy Policy & KVKK' : 'Gizlilik Politikası & KVKK',
-            buttonText: isEn ? 'I Have Read and Understood' : 'Okudum, Anladım',
-            sections: isEn
-                ? const [
-                    {
-                      'heading': '1. 100% On-Device Data Storage (Serverless Architecture)',
-                      'body':
-                          'Your age, weight, gender, daily water goals, and beverage logs entered in Go Sip are stored strictly on your phone’s secure local storage. None of your personal data is sent to remote servers, sold, or shared with third parties.',
-                    },
-                    {
-                      'heading': '2. Notification & Alarm Permissions',
-                      'body':
-                          'Notification permissions are only used to send water reminders at your designated hours, show the live progress bar, and display end-of-day summaries. If denied or disabled, in-app notification toggles turn off automatically and no notifications are sent.',
-                    },
-                    {
-                      'heading': '3. Apple Health (HealthKit) & Google Health Connect',
-                      'body':
-                          'Health synchronization is disabled by default. Only when you explicitly grant permission in Settings will logged water intake (Dietary Water / Hydration) be written to your health app. This data is never used for advertising or data mining.',
-                    },
-                    {
-                      'heading': '4. Right to Erasure & Data Deletion',
-                      'body':
-                          'You can permanently and irreversibly erase all your historical logs by tapping "Reset All Data" under Settings > Danger Zone, or simply by uninstalling the application from your device.',
-                    },
-                  ]
-                : const [
-                    {
-                      'heading': '1. %100 Cihaz İçi Veri Saklama (Sunucusuz Mimari)',
-                      'body':
-                          'İçsene uygulamasında girdiğiniz yaş, kilo, cinsiyet, günlük su hedefleri ve içecek kayıtları yalnızca kendi telefonunuzun güvenli yerel hafızasında saklanır. Hiçbir kişisel veriniz uzak sunuculara gönderilmez, satılmaz veya üçüncü taraflarla paylaşılmaz.',
-                    },
-                    {
-                      'heading': '2. Bildirim ve Alarm İzinleri',
-                      'body':
-                          'Bildirim izni yalnızca belirlediğiniz saatlerde su içme hatırlatıcısı, canlı ilerleme çubuğu ve gün sonu özeti göstermek için kullanılır. Bildirim iznini reddetmeniz veya kapatmanız halinde uygulama içi bildirim anahtarları otomatik olarak kapanır ve hiçbir bildirim gönderilmez.',
-                    },
-                    {
-                      'heading': '3. Apple Sağlık (HealthKit) & Google Health Connect',
-                      'body':
-                          'Sağlık senkronizasyonu varsayılan olarak kapalıdır. Yalnızca siz Ayarlar ekranından açıkça izin verdiğinizde içtiğiniz su miktarı (Dietary Water / Hydration) sağlık uygulamasına yazılır. Bu veriler reklam veya veri madenciliği amacıyla asla kullanılmaz.',
-                    },
-                    {
-                      'heading': '4. KVKK Kapsamında Unutulma ve Veri Silme Hakkı',
-                      'body':
-                          'Ayarlar > Tehlikeli Bölge altındaki "Tüm Verileri Sıfırla" butonunu kullanarak veya uygulamayı cihazınızdan kaldırarak tüm geçmiş kayıtlarınızı kalıcı ve geri döndürülemez biçimde silebilirsiniz.',
-                    },
-                  ],
-          ),
+          onTap: () => showPrivacyPolicyModal(context, isDark: isDark, isEn: isEn),
         ),
         const Divider(height: 16, thickness: 0.5),
         _buildLegalTile(
@@ -246,7 +318,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
           icon: Icons.open_in_new_rounded,
           title: isEn ? 'Privacy Policy Website' : 'Gizlilik Politikası (Web Sayfası)',
           subtitle: 'cosskun.github.io/hydro_reminder/privacy.html',
-          onTap: () => _openPrivacyPolicyWeb(isEn),
+          onTap: () => openPrivacyPolicyWeb(isEn),
         ),
         const Divider(height: 16, thickness: 0.5),
         _buildLegalTile(
@@ -257,48 +329,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
           subtitle: isEn
               ? 'General hydration estimate and health disclaimer.'
               : 'Genel hidrasyon tahmini ve sağlık uyarısı.',
-          onTap: () => _showLegalModal(
-            context,
-            isDark: isDark,
-            emoji: '⚕️',
-            title: isEn ? 'Medical Disclaimer' : 'Tıbbi Sorumluluk Reddi',
-            buttonText: isEn ? 'I Have Read and Understood' : 'Okudum, Anladım',
-            sections: isEn
-                ? const [
-                    {
-                      'heading': '1. Not Medical Advice (Medical Disclaimer)',
-                      'body':
-                          'Go Sip is developed solely to encourage healthy hydration habits and remind you to drink water. No calculations, notifications, or tips in the app replace professional medical diagnosis, treatment, or physician advice.',
-                    },
-                    {
-                      'heading': '2. Special Medical Conditions',
-                      'body':
-                          'If you have kidney disease, cardiovascular conditions, pregnancy, breastfeeding, or a medical condition requiring fluid restriction or increase, always follow your physician’s explicit guidance rather than app recommendations.',
-                    },
-                    {
-                      'heading': '3. Daily Goal Estimate',
-                      'body':
-                          'The suggested daily water goal is a general wellness estimate based on your weight, age, and gender (typically around 31–35 ml per kg of body weight). Individual needs vary with activity, climate, and diet, and you can edit your target at any time in Settings.',
-                    },
-                  ]
-                : const [
-                    {
-                      'heading': '1. Tıbbi Tavsiye Değildir (Medical Disclaimer)',
-                      'body':
-                          'İçsene yalnızca genel sağlıklı yaşam alışkanlığı kazandırma ve su içmeyi hatırlatma amacıyla geliştirilmiştir. Uygulama içerisindeki hiçbir hesaplama, bildirim veya ipucu tıbbi teşhis, tedavi veya hekim tavsiyesi yerine geçmez.',
-                    },
-                    {
-                      'heading': '2. Özel Sağlık Durumları',
-                      'body':
-                          'Böbrek yetmezliği, kalp rahatsızlığı, gebelik, emzirme veya doktor tarafından sıvı kısıtlaması/artırımı önerilen özel bir tıbbi durumunuz varsa, uygulamanın önerdiği hedefler yerine mutlaka uzman doktorunuzun belirttiği günlük sıvı miktarını esas alınız.',
-                    },
-                    {
-                      'heading': '3. Günlük Hedef Tahmini',
-                      'body':
-                          'Uygulamadaki önerilen günlük su hedefi, kilonuz, yaşınız ve cinsiyetinize göre hesaplanan genel bir sağlıklı yaşam tahminidir (genellikle kilo başına 31–35 ml civarı). Günlük su ihtiyacı aktivite, iklim ve beslenmeye göre değişir; hedefinizi Ayarlar ekranından dilediğiniz zaman düzenleyebilirsiniz.',
-                    },
-                  ],
-          ),
+          onTap: () => showMedicalDisclaimerModal(context, isDark: isDark, isEn: isEn),
         ),
       ],
     );

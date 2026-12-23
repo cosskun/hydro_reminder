@@ -77,9 +77,24 @@ void main() {
       await tester.tap(find.text('Kadın'));
       await tester.pumpAndSettle();
 
-      // Tap Hedefimi Hesapla button
+      // Both legal consent checkboxes must start unchecked
+      final privacyCheckbox = find.byKey(const Key('onboarding_privacy_checkbox'));
+      final disclaimerCheckbox = find.byKey(const Key('onboarding_disclaimer_checkbox'));
+      expect(tester.widget<Checkbox>(privacyCheckbox).value, isFalse);
+      expect(tester.widget<Checkbox>(disclaimerCheckbox).value, isFalse);
+
+      // Submit button must stay disabled until both consents are checked
       final submitButton = find.text('Hedefimi Hesapla');
       expect(submitButton, findsOneWidget);
+      await tester.tap(submitButton);
+      await tester.pumpAndSettle();
+      expect(find.text('💧 Günlük Hedefiniz Belirlendi! 💧'), findsNothing);
+
+      // Tick both checkboxes and proceed
+      await tester.tap(privacyCheckbox);
+      await tester.tap(disclaimerCheckbox);
+      await tester.pumpAndSettle();
+
       await tester.tap(submitButton);
       await tester.pumpAndSettle();
 

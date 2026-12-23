@@ -45,4 +45,4 @@ jobs:
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           file: build/app/outputs/flutter-apk/app-release.apk
           testers: furkanc28@gmail.com, rumeysa1166metin@gmail.com, mtn.rumeysa@gmail.com
-          releaseNotes: "İçsene v1.0.0+47: Magaza izin temizligi, Apple HealthKit yetkisi, alarm ve ayar iyilestirmeleri."
+          releaseNotes: "İçsene v1.0.0+51: Yeni com.cosskun.icsene kimligi, yeni D3 oval logo, ilk kayitta zorunlu gizlilik/sozlesme onay kutulari ve iyilestirmeler."

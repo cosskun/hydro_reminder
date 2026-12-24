@@ -5,7 +5,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
 
     <!-- Google Health Connect Permissions (write-only for logged water) -->
     <uses-permission android:name="android.permission.health.WRITE_HYDRATION"/>
@@ -72,7 +71,7 @@
         <!-- Icsene AppWidgets Providers -->
         <receiver
             android:name=".WaterProgressWidgetProvider"
-            android:label="💧 Günlük İlerleme ve Hızlı Ekle (4x2)"
+            android:label="@string/widget_progress_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -84,7 +83,7 @@
 
         <receiver
             android:name=".WaterQuickLogWidgetProvider"
-            android:label="⚡ Hızlı Su Ekleme Çubuğu (4x1)"
+            android:label="@string/widget_quick_log_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -96,7 +95,7 @@
 
         <receiver
             android:name=".WaterMiniWidgetProvider"
-            android:label="🎯 Mini Su Yüzdesi (2x2)"
+            android:label="@string/widget_mini_label"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -110,7 +109,7 @@
         <service
             android:name=".WaterQuickSettingsTileService"
             android:icon="@drawable/ic_quick_tile_water"
-            android:label="💧 +250 ml Su Ekle"
+            android:label="@string/quick_tile_water_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

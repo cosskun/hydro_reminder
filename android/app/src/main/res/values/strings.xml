@@ -1,11 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Go Sip</string>
-    <string name="shortcut_cup_short">+200 ml Bardak</string>
-    <string name="shortcut_cup_long">200 ml Su Ekle (Bardak)</string>
-    <string name="shortcut_bottle_short">+330 ml Şişe</string>
-    <string name="shortcut_bottle_long">330 ml Su Ekle (Küçük Şişe)</string>
-    <string name="shortcut_wave_short">+500 ml Büyük</string>
-    <string name="shortcut_wave_long">500 ml Su Ekle (Büyük Şişe)</string>
-    <string name="shortcut_stats_short">İstatistikler</string>
-    <string name="shortcut_stats_long">Su Tüketim İstatistikleri</string>
+    <string name="shortcut_cup_short">+200 ml Glass</string>
+    <string name="shortcut_cup_long">Add 200 ml Water (Glass)</string>
+    <string name="shortcut_bottle_short">+330 ml Bottle</string>
+    <string name="shortcut_bottle_long">Add 330 ml Water (Small Bottle)</string>
+    <string name="shortcut_wave_short">+500 ml Large</string>
+    <string name="shortcut_wave_long">Add 500 ml Water (Large Bottle)</string>
+    <string name="shortcut_stats_short">Statistics</string>
+    <string name="shortcut_stats_long">Water Intake Statistics</string>
+    <string name="widget_progress_label">💧 Daily Progress &amp; Quick Add (4x2)</string>
+    <string name="widget_quick_log_label">⚡ Quick Water Log Bar (4x1)</string>
+    <string name="widget_mini_label">🎯 Mini Water Percentage (2x2)</string>
+    <string name="quick_tile_water_label">💧 +250 ml Water</string>
 </resources>

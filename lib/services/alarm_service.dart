@@ -523,7 +523,7 @@ class AlarmService with WidgetsBindingObserver {
       playSound: true,
       sound: RawResourceAndroidNotificationSound(sound),
       enableVibration: true,
-      fullScreenIntent: true,
+      fullScreenIntent: false,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
       visibility: NotificationVisibility.public,
@@ -1082,7 +1082,7 @@ class AlarmService with WidgetsBindingObserver {
       priority: Priority.high,
       playSound: true,
       enableVibration: true,
-      fullScreenIntent: true,
+      fullScreenIntent: false,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
       visibility: NotificationVisibility.public,
@@ -1140,7 +1140,7 @@ class AlarmService with WidgetsBindingObserver {
       priority: Priority.high,
       playSound: true,
       enableVibration: true,
-      fullScreenIntent: true,
+      fullScreenIntent: false,
       category: AndroidNotificationCategory.alarm,
       audioAttributesUsage: AudioAttributesUsage.alarm,
       visibility: NotificationVisibility.public,
@@ -1278,8 +1278,6 @@ class AlarmService with WidgetsBindingObserver {
             .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         final notifStatus = await androidImpl?.requestNotificationsPermission();
         await androidImpl?.requestExactAlarmsPermission();
-        // Android 14+ needs a separate grant for the full-screen alarm
-        await androidImpl?.requestFullScreenIntentPermission();
         return notifStatus ?? false;
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosImpl = _notificationsPlugin

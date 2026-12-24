@@ -59,7 +59,7 @@
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Go Sip lets you pick an audio file to use as your own alarm sound.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Go Sip asks for permission to read your water records in Apple Health.</string>
+	<string>Go Sip only writes the water you log to Apple Health and does not read your health data.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Go Sip asks for permission to save the water you drink to Nutrition &gt; Water in Apple Health.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

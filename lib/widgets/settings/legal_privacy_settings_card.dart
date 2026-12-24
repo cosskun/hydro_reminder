@@ -11,9 +11,9 @@ class LegalPrivacySettingsCard extends StatelessWidget {
   static const MethodChannel _platformChannel =
       MethodChannel('com.cosskun.icsene/alarm_haptics');
   static const String privacyPolicyUrlTr =
-      'https://cosskun.github.io/hydro_reminder/privacy.html';
+      'https://cosskun.github.io/icsene/privacy.html';
   static const String privacyPolicyUrlEn =
-      'https://cosskun.github.io/hydro_reminder/privacy.html#en';
+      'https://cosskun.github.io/icsene/privacy.html#en';
 
   static Future<void> openPrivacyPolicyWeb(bool isEn) async {
     try {
@@ -317,7 +317,7 @@ class LegalPrivacySettingsCard extends StatelessWidget {
           isDark: isDark,
           icon: Icons.open_in_new_rounded,
           title: isEn ? 'Privacy Policy Website' : 'Gizlilik Politikası (Web Sayfası)',
-          subtitle: 'cosskun.github.io/hydro_reminder/privacy.html',
+          subtitle: 'cosskun.github.io/icsene/privacy.html',
           onTap: () => openPrivacyPolicyWeb(isEn),
         ),
         const Divider(height: 16, thickness: 0.5),

@@ -12,8 +12,8 @@ Bu dosya, **Google Play Console** ve **App Store Connect** mağaza formlarını 
 | **Sürüm** | `1.0.0` (Build `52`) |
 | **Türkçe Mağaza Adı** | `İçsene: Su Hatırlatıcı` |
 | **İngilizce Mağaza Adı** | `Go Sip: Water Reminder` |
-| **Gizlilik Politikası URL** | `https://cosskun.github.io/hydro_reminder/privacy.html` |
-| **Destek / İletişim E-posta** | `furkanc28@gmail.com` |
+| **Gizlilik Politikası URL** | `https://cosskun.github.io/icsene/privacy.html` |
+| **Destek / İletişim E-posta** | `furkannc28@gmail.com` |
 | **Apple ID (App Store)** | `6850694895` |
 
 ---
@@ -35,12 +35,12 @@ Su Takibi ve Hatırlatıcı
 Gün içinde su içmeyi unutuyor musun? İçsene, günlük su hedefini kişiselleştiren, zamanında hatırlatan ve sevimli maskotlarla hidrasyon alışkanlığını eğlenceli hale getiren modern su takip uygulamasıdır.
 
 ÖNE ÇIKAN ÖZELLİKLER
-• Kişiselleştirilmiş Günlük Hedef: Yaş, boy, kilo ve aktivite düzeyine göre günlük su tüketim hedefini saniyeler içinde hesapla veya istediğin gibi özelleştir.
-• Akıllı Su Hatırlatıcıları: Kendi programına göre alarmlar ve sessiz saatler (uyku modu) ayarla, özel bildirim sesleri seç.
+• Kişiselleştirilmiş Günlük Hedef: Cinsiyet, yaş ve kilona göre önerilen günlük su hedefini saniyeler içinde hesapla veya istediğin gibi özelleştir.
+• Akıllı Su Hatırlatıcıları: Kendi programına göre hatırlatma saatlerini ayarla, bildirim sesini seç.
 • Tek Dokunuşla Su Ekleme: Bardak, şişe veya kendi belirlediğin miktarları tek tıkla kaydet; yanlış eklediysen anında geri al.
 • Sevimli Maskotlar ve Seriler: Su içtikçe günün saatine ve su seviyene göre değişen maskotlarla motivasyonunu yüksek tut, günlük serini koru.
 • Ana Ekran Araç Takımları (Widget): Uygulamayı açmadan ana ekrandan günlük su ilerlemeni takip et ve hızlıca su ekle.
-• Detaylı İstatistikler: Günlük, haftalık ve aylık su tüketim grafiklerinle alışkanlığını gözlemle.
+• Detaylı İstatistikler: Günlük kayıtların ve haftalık su tüketim grafiğinle alışkanlığını gözlemle.
 • Sağlık Uygulaması Desteği (İsteğe Bağlı): İçtiğin su miktarlarını isteğine bağlı olarak Apple Sağlık veya Google Health Connect'e tek yönlü olarak kaydet.
 • Gizlilik Odaklı: Hesap oluşturma zorunluluğu yok; verilerin yalnızca kendi cihazında saklanır.
 
@@ -71,12 +71,12 @@ Daily Hydration Tracker
 Keep forgetting to drink enough water? Go Sip is a modern hydration tracker that personalizes your daily water goal, reminds you right on time, and turns drinking water into a fun daily habit with adorable mascots.
 
 KEY FEATURES
-• Personalized Daily Goal: Estimate your daily hydration target based on your profile and activity level, or customize it anytime.
-• Smart Reminders: Schedule custom water reminders with quiet hours and selectable notification sounds.
+• Personalized Daily Goal: Get a suggested daily water goal based on your gender, age, and weight, or customize it anytime.
+• Smart Reminders: Schedule water reminders at the times you choose, with selectable notification sounds.
 • One-Tap Logging: Log glasses, bottles, or custom amounts in a single tap with instant undo.
 • Cute Mascots & Streaks: Stay motivated with mascots that react to your hydration progress and keep your daily streak alive.
 • Home Screen Widgets: Track your daily progress and log water straight from your home screen.
-• Clear Statistics: Review your daily, weekly, and monthly hydration trends at a glance.
+• Clear Statistics: Review your daily logs and weekly hydration chart at a glance.
 • Optional Health Sync: Optionally write your logged water intake to Apple Health or Google Health Connect (write-only).
 • Privacy First: No account required — your hydration data stays on your device.
 

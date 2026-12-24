@@ -9,7 +9,7 @@ Bu dosya, **Google Play Console** ve **App Store Connect** mağaza formlarını 
 | Alan | Değer |
 | :--- | :--- |
 | **Paket / Bundle ID** | `com.cosskun.icsene` |
-| **Sürüm** | `1.0.0` (Build `52`) |
+| **Sürüm** | `1.0.0` (Build `53`) |
 | **Türkçe Mağaza Adı** | `İçsene: Su Hatırlatıcı` |
 | **İngilizce Mağaza Adı** | `Go Sip: Water Reminder` |
 | **Gizlilik Politikası URL** | `https://cosskun.github.io/icsene/privacy.html` |

@@ -45,4 +45,4 @@ jobs:
           serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           file: build/app/outputs/flutter-apk/app-release.apk
           testers: furkanc28@gmail.com, rumeysa1166metin@gmail.com, mtn.rumeysa@gmail.com
-          releaseNotes: "İçsene v1.0.0+52: Google Play yayın hazırlığı (USE_FULL_SCREEN_INTENT kaldırıldı, TR/EN Android widget/kısayol yerelleştirmesi ve iOS HealthKit açıklama tutarlılığı)."
+          releaseNotes: "İçsene v1.0.0+53: Yeni cosskun.github.io/icsene/privacy.html gizlilik linki ve mağaza yayın sürümü."
